@@ -272,17 +272,21 @@
         return edge;
       }
 
-      // Just below the button, left edges lined up, kept inside the window
-      // using the menu's real width. Some Canvas pages give an ancestor a
-      // transform, which moves position:fixed elements away from where they
-      // were put; measuring where the menu actually landed and correcting by
-      // the difference keeps it under the button either way.
+      // Just below the button, left edges lined up, kept inside the visible
+      // area using the menu's real width.
+      // - The width is measured with the menu at the far left: a fixed
+      //   element placed near the right edge shrinks to the space left, so
+      //   measuring it where it would overflow gives a width that's too small.
+      // - Some Canvas pages give an ancestor a transform, which moves
+      //   position:fixed elements away from where they were put; measuring
+      //   where the menu actually landed and correcting by the difference
+      //   keeps it under the button either way.
       function position() {
         const r = button.getBoundingClientRect();
         menu.style.top = `${r.bottom + 4}px`;
-        menu.style.left = `${r.left}px`;
+        menu.style.left = '0px';
         const m = menu.getBoundingClientRect();
-        const dx = m.left - r.left;
+        const dx = m.left;
         const dy = m.top - (r.bottom + 4);
         const left = Math.max(8, Math.min(r.left, rightEdge() - m.width - 8));
         menu.style.left = `${left - dx}px`;
