@@ -1,0 +1,584 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <link rel="stylesheet" href="options.css" />
+    <title>Options | Canvas LMS Mods (Basic)</title>
+  </head>
+  <body>
+    <h1>Enable/Disable Features and Customize Default Settings</h1>
+
+    <p>
+      Learn more about the available features at the
+      <a
+        href="https://code-with-ski.github.io/Canvas-LMS_Mods-Website/"
+        target="_blank"
+        rel="noopener"
+        >Canvas LMS Mods</a
+      >
+      website.
+    </p>
+
+    <details>
+      <summary>Global Customizations</summary>
+      <label>
+        <input type="checkbox" id="global-body-full-width" checked />
+        Enable full-width for the body
+      </label>
+
+      <label>
+        <input type="checkbox" id="global-detailed-logging" />
+        Enable detailed logging
+      </label>
+    </details>
+
+    <details>
+      <summary>Global Navigation Customizations</summary>
+      <label>
+        <input type="checkbox" id="global-nav-test-server-indicator" checked />
+        Enable indicator in the global navigation when on the test server.
+      </label>
+      <label>
+        <input type="checkbox" id="global-nav-beta-server-indicator" checked />
+        Enable indicator in the global navigation when on the beta server.
+      </label>
+      <p>
+        *Refer to Admin settings for customizations for Admin menu
+        customizations in global navigation.
+      </p>
+    </details>
+
+    <details>
+      <summary>Account (User)</summary>
+      <details>
+        <summary>Profile</summary>
+        <label>
+          <input type="checkbox" id="account-profile-grades-button" checked />
+          Add "View Grades" button to the account user profile page
+        </label>
+      </details>
+    </details>
+
+    <details>
+      <summary>Dashboard</summary>
+      <label>
+        <input type="checkbox" id="dashboard-add-all-courses-button" checked />
+        Add "See all courses" button to the dashboard header
+      </label>
+      <label>
+        <input type="checkbox" id="dashboard-show-course-grades" checked />
+        Show current course grade on course cards for student enrollments
+      </label>
+    </details>
+
+    <details>
+      <summary>All Courses List(s)</summary>
+      <label>
+        <input type="checkbox" id="courses-filters" checked />
+        Enable filters on enrollment lists (i.e. Term, Enrolled as, Published)
+      </label>
+      <label>
+        <input type="checkbox" id="courses-search-bars" checked />
+        Enable search bars on enrollment lists (i.e. Course, Nickname)
+      </label>
+      <label>
+        <input type="checkbox" id="courses-column-sorts" checked />
+        Enable column sorts on enrollment lists
+      </label>
+      <label>
+        <input type="checkbox" id="courses-simple-search" checked />
+        Enable All Courses simple search
+      </label>
+    </details>
+
+    <details>
+      <summary>Course</summary>
+      <details>
+        <summary>Global</summary>
+        <label>
+          <input type="checkbox" id="course-global-sticky-header" checked />
+          Enable sticky course header
+        </label>
+
+        <label>
+          <input type="checkbox" id="course-global-simple-search" checked />
+          Enable course simple search
+        </label>
+
+        <label>
+          Simple search course navigation position
+          <input
+            type="number"
+            id="course-global-simple-search-position"
+            required
+            min="1"
+            value="2"
+            step="1"
+          />
+        </label>
+
+        <label>
+          <input
+            type="checkbox"
+            id="course-statistics-button-on-home"
+            checked
+          />
+          Enable course statistics button on home
+        </label>
+      </details>
+      <details>
+        <summary>Modules</summary>
+        <label>
+          <input type="checkbox" id="course-modules-jump-to" checked />
+          Enable "Jump to Module" selection
+        </label>
+      </details>
+      <details>
+        <summary>People/Users</summary>
+        <label>
+          <input type="checkbox" id="course-users-export" checked />
+          Enable users export to CSV button
+        </label>
+        <label>
+          <input type="checkbox" id="course-users-inactive" checked />
+          Enable ability to hide inactive users
+        </label>
+        <label>
+          <input type="checkbox" id="course-users-section-filter" checked />
+          Enable ability to filter by section
+        </label>
+        <label>
+          <input type="checkbox" id="course-people-sort" checked />
+          Enable people sort by columns
+        </label>
+      </details>
+      <details>
+        <summary>Groups</summary>
+        <label>
+          <input type="checkbox" id="course-groups-export" checked />
+          Enable groups export to CSV button
+        </label>
+        <label>
+          <input type="checkbox" id="course-groups-expand-collapse" checked />
+          Enable groups expand/collapse button
+        </label>
+      </details>
+      <details>
+        <summary>User Access Report</summary>
+        <label>
+          <input
+            type="checkbox"
+            id="course-user-access-report-export"
+            checked
+          />
+          Enable user access report export to CSV button
+        </label>
+      </details>
+      <details>
+        <summary>SpeedGrader</summary>
+        <label>
+          <input
+            type="checkbox"
+            id="course-speedgrader-make-links-in-comments-clickable"
+            checked
+          />
+          Enable showing link text in comments as a hyperlink
+        </label>
+        <label>
+          <input
+            type="checkbox"
+            id="course-speedgrader-draft-comment-indicator"
+          />
+          [DEPRECATED] Replace draft comment indicator (*) with the word DRAFT
+        </label>
+      </details>
+      <details>
+        <summary>Statistics</summary>
+        <label>
+          <input
+            type="checkbox"
+            id="course-statistics-course-reports"
+            checked
+          />
+          Enable course reports
+        </label>
+      </details>
+      <details>
+        <summary>Assignments</summary>
+        <label>
+          <input type="checkbox" id="course-assignments-load-details" checked />
+          Enable load assignment details
+        </label>
+        <label>
+          <input
+            type="checkbox"
+            id="course-assignments-load-details-turnitin"
+            checked
+          />
+          Include Turnitin check when loading assignment details
+        </label>
+        <label>
+          <input
+            type="checkbox"
+            id="course-assignments-expand-collapse"
+            checked
+          />
+          Enable expand/collapse assignment groups button
+        </label>
+        <hr />
+        <p>Individual Assignment</p>
+        <label>
+          <input
+            type="checkbox"
+            id="course-assignments-assignment-export-grades"
+            checked
+          />
+          Enable export grades feature on assignment page
+        </label>
+        <label>
+          <input
+            type="checkbox"
+            id="course-assignments-assignment-rubric-grading-indicator"
+            checked
+          />
+          Enable rubric used for grading indicator
+        </label>
+      </details>
+      <details>
+        <summary>Discussions</summary>
+        <hr />
+        <p>Individual Discussion</p>
+        <label>
+          <input
+            type="checkbox"
+            id="course-discussions-discussion-export-grades"
+            checked
+          />
+          Enable export grades
+        </label>
+      </details>
+      <details>
+        <summary>Sections</summary>
+        <hr />
+        <p>Individual Section</p>
+        <label>
+          <input
+            type="checkbox"
+            id="course-sections-section-course-report"
+            checked
+          />
+          Enable section reports
+        </label>
+      </details>
+    </details>
+
+    <details>
+      <summary>Admin</summary>
+      <details>
+        <summary>Admin - Global Nav Menu</summary>
+        <label>
+          <input
+            type="checkbox"
+            id="admin-global-nav-quick-access-enabled"
+            checked
+          />
+          Add quick access search and links for accounts in Admin Global Nav
+          menu
+        </label>
+      </details>
+
+      <details>
+        <summary>Admin - Courses</summary>
+        <label>
+          <input
+            type="checkbox"
+            id="admin-courses-blueprint-input-prevent-fill"
+          />
+          [DEPRECATED] Prevent "Show only blueprint courses" input from
+          stretching to fill empty space
+        </label>
+        <label>
+          <input
+            type="checkbox"
+            id="admin-courses-additional-search-inputs"
+            checked
+          />
+          Add additional search inputs (published/unpublished, sort by Canvas
+          course id)
+        </label>
+        <label>
+          <input type="checkbox" id="admin-courses-course-code" checked />
+          Add course code to course search results
+        </label>
+        <label>
+          <input type="checkbox" id="admin-courses-concluded-icon" checked />
+          Add concluded icon to course names in search results, if the course is
+          concluded
+        </label>
+        <label>
+          <input type="checkbox" id="admin-courses-subaccount-link" />
+          [DEPRECATED] Convert subaccount name in search results to link to the
+          course search for that subaccount (*Requires manage account settings
+          permission)
+        </label>
+        <label>
+          <input type="checkbox" id="admin-courses-people-link" checked />
+          Convert number of students in search results to link to people in
+          course
+        </label>
+        <label>
+          <input
+            type="checkbox"
+            id="admin-courses-view-grades-button"
+            checked
+          />
+          Add a "View Grades" button to the course search results
+        </label>
+      </details>
+
+      <details>
+        <summary>Admin - User Account Details</summary>
+        <label>
+          <input
+            type="checkbox"
+            id="admin-users-enrollments-resizable"
+            checked
+          />
+          Resizable course enrollments box
+        </label>
+        <label>
+          Default course enrollments box height
+          <input
+            type="number"
+            id="admin-users-enrollments-default-height"
+            required
+            min="100"
+            max="800"
+            value="400"
+            step="10"
+          />
+          px
+        </label>
+        <label>
+          <input type="checkbox" id="admin-users-enrollments-sort" checked />
+          Sort course enrollments by status, term, and role
+        </label>
+        <label>
+          <input type="checkbox" id="admin-users-enrollments-filter" checked />
+          Filter options for course enrollments
+        </label>
+        <label>
+          <input
+            type="checkbox"
+            id="admin-users-enrollments-course-code"
+            checked
+          />
+          Add course code to list of enrollments
+        </label>
+        <label>
+          <input
+            type="checkbox"
+            id="admin-users-enrollments-sis-course-id"
+            checked
+          />
+          Add SIS course ID to list of enrollments
+        </label>
+        <label>
+          <input
+            type="checkbox"
+            id="admin-users-enrollments-canvas-id"
+            checked
+          />
+          Add Canvas course ID to list of enrollments
+        </label>
+        <label>
+          <input
+            type="checkbox"
+            id="admin-users-enrollments-simple-search"
+            checked
+          />
+          Add simple search to list of enrollments
+        </label>
+        <hr />
+
+        <label>
+          <input type="checkbox" id="admin-users-accounts-resizable" checked />
+          Resizable accounts box
+        </label>
+        <label>
+          Default accounts box height
+          <input
+            type="number"
+            id="admin-users-accounts-default-height"
+            required
+            min="100"
+            max="800"
+            value="100"
+            step="10"
+          />
+          px
+        </label>
+        <label>
+          <input type="checkbox" id="admin-users-accounts-roles" checked />
+          Show admin roles in accounts
+        </label>
+        <hr />
+
+        <label>
+          <input type="checkbox" id="admin-users-groups-resizable" checked />
+          Resizable group enrollments box
+        </label>
+        <label>
+          Default group enrollments box height
+          <input
+            type="number"
+            id="admin-users-groups-default-height"
+            required
+            min="100"
+            max="800"
+            value="100"
+            step="10"
+          />
+          px
+        </label>
+        <hr />
+
+        <label>
+          <input type="checkbox" id="admin-users-avatar-resizable" checked />
+          Resizable avatar image (Click and drag)
+        </label>
+
+        <label>
+          <input type="checkbox" id="admin-users-add-grades-link" checked />
+          Add link to user's grades in active courses
+        </label>
+      </details>
+
+      <details>
+        <summary>Admin - User Grades</summary>
+        <label>
+          <input type="checkbox" id="admin-users-grades-personalized" checked />
+          Update user's grades page to show proper user name
+        </label>
+      </details>
+
+      <details>
+        <summary>Admin - Profile Pictures</summary>
+        <label>
+          <input
+            type="checkbox"
+            id="admin-profile-pictures-resizable"
+            checked
+          />
+          Resizable profile avatar image (drag corner to resize)
+        </label>
+        <label>
+          <input type="checkbox" id="admin-profile-pictures-square" checked />
+          Change profile pictures to be rounded square shape
+        </label>
+        <label>
+          Default profile picture height/width
+          <input
+            type="number"
+            id="admin-profile-pictures-default-height"
+            required
+            min="60"
+            max="800"
+            value="200"
+            step="10"
+          />
+          px
+        </label>
+      </details>
+
+      <details>
+        <summary>Admin - QuestionBanks</summary>
+        <label>
+          <input type="checkbox" id="admin-question-banks-search" checked />
+          Enable search feature for question banks
+        </label>
+      </details>
+
+      <details>
+        <summary>Admin - Sub-Accounts</summary>
+        <label>
+          <input type="checkbox" id="admin-sub-accounts-canvas-id" checked />
+          Show Canvas Account ID
+        </label>
+        <label>
+          <input type="checkbox" id="admin-sub-accounts-sis-id" checked />
+          Show SIS Account ID
+        </label>
+        <label>
+          <input type="checkbox" id="admin-sub-accounts-search" checked />
+          Enable sub-account search
+        </label>
+        <label>
+          <input type="checkbox" id="admin-sub-accounts-expand" checked />
+          Enable "Expand All" checkbox
+        </label>
+        <label>
+          <input type="checkbox" id="admin-sub-accounts-auto-expand" checked />
+          Enable auto expand all sub-accounts on page load
+        </label>
+      </details>
+
+      <details>
+        <summary>Admin - Terms</summary>
+        <label>
+          <input type="checkbox" id="admin-terms-term-id" checked />
+          Show Canvas Term Id
+        </label>
+        <label>
+          <input type="checkbox" id="admin-terms-search" />
+          [DEPRECATED] Enable search feature for terms
+        </label>
+        <label>
+          <input type="checkbox" id="admin-terms-move-add-term" />
+          [DEPRECATED] Move Add Term button to the top of the terms table
+        </label>
+      </details>
+
+      <details>
+        <summary>Admin - SIS Imports</summary>
+        <label>
+          <input type="checkbox" id="admin-sis-import-log" checked />
+          Enable SIS Import Log
+        </label>
+      </details>
+    </details>
+
+    <details>
+      <summary>Shared Customizations</summary>
+      <details>
+        <summary>Rubrics</summary>
+        <label>
+          <input type="checkbox" id="rubrics-drag-drop-criteria" checked />
+          Enable drag and drop criteria when editing
+        </label>
+        <label>
+          <input type="checkbox" id="rubrics-import-criteria" checked />
+          Enable import criteria details when editing
+        </label>
+        <label>
+          <input type="checkbox" id="rubrics-search" checked />
+          Enable search feature for rubrics
+        </label>
+        <label>
+          <input type="checkbox" id="rubrics-load-details" checked />
+          Enable rubrics load additional details
+        </label>
+        <label>
+          <input type="checkbox" id="rubric-report" checked />
+          Enable rubric details report on individual rubric
+        </label>
+      </details>
+    </details>
+
+    <div id="status"></div>
+    <button id="save">Save</button>
+
+    <script src="options.js"></script>
+  </body>
+</html>
