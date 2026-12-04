@@ -1,0 +1,80 @@
+--- a/canvas-mods/accounts/home-courses-search/feature-enhance-search-form/enhance-search-form-courses.js
++++ b/canvas-mods/accounts/home-courses-search/feature-enhance-search-form/enhance-search-form-courses.js
+@@ -98,8 +98,14 @@
+       wrapper.insertAdjacentHTML(
+         "beforeend",
+         `
+-        <div>
+-          <button data-sort="" id="ski-course-search-course-id-sort-btn" class="Button">Sort by Course ID - Descending</button>
++        <div class="ic-Form-control" style="display: inline-block; max-width: 20rem;">
++          <select id="ski-course-search-course-id-sort-select" class="ic-Input" aria-label="Sort courses by when they were created">
++            <optgroup label="Sort by when created (Canvas course ID)">
++              <option value="">Default sort order</option>
++              <option value="desc">Newest courses first</option>
++              <option value="asc">Oldest courses first</option>
++            </optgroup>
++          </select>
+         </div>
+       `
+       );
+@@ -130,43 +136,32 @@
+         window.location.href = newUrl;
+       });
+ 
+-      const canvasIdSortButton = document.getElementById(
+-        "ski-course-search-course-id-sort-btn"
++      // Canvas course IDs go up as courses are created, so sorting by them
++      // finds the newest (or oldest) courses. Not the SIS course ID.
++      const canvasIdSortSelect = document.getElementById(
++        "ski-course-search-course-id-sort-select"
+       );
+-      if (canvasIdSortButton) {
++      if (canvasIdSortSelect) {
+         if (url.searchParams.get("sort") == "course_id") {
+-          if (url.searchParams.get("order") == "desc") {
+-            canvasIdSortButton.dataset.sort = "desc";
+-            canvasIdSortButton.innerText = "Sort by Course ID - Ascending";
+-          } else {
+-            canvasIdSortButton.dataset.sort = "";
+-            canvasIdSortButton.innerText = "Sort by Course ID - Descending";
+-          }
++          canvasIdSortSelect.value =
++            url.searchParams.get("order") == "desc" ? "desc" : "asc";
+         }
+-      }
+-      canvasIdSortButton.addEventListener("click", () => {
+-        const sortButton = document.getElementById(
+-          "ski-course-search-course-id-sort-btn"
+-        );
+-        if (sortButton) {
+-          const sortOrder = sortButton.dataset?.sort;
++        canvasIdSortSelect.addEventListener("change", () => {
+           const newUrl = new URL(window.location);
+-          if (sortOrder == "desc") {
+-            canvasIdSortButton.dataset.sort = "";
+-            canvasIdSortButton.innerText = "Sort by Course ID - Ascending";
++          if (canvasIdSortSelect.value) {
+             newUrl.searchParams.set("sort", "course_id");
+-            if (newUrl.searchParams.has("order")) {
++            if (canvasIdSortSelect.value == "desc") {
++              newUrl.searchParams.set("order", "desc");
++            } else {
+               newUrl.searchParams.delete("order");
+             }
+-          } else {
+-            canvasIdSortButton.dataset.sort = "desc";
+-            canvasIdSortButton.innerText = "Sort by Course ID - Descending";
+-            newUrl.searchParams.set("sort", "course_id");
+-            newUrl.searchParams.set("order", "desc");
++          } else if (newUrl.searchParams.get("sort") == "course_id") {
++            newUrl.searchParams.delete("sort");
++            newUrl.searchParams.delete("order");
+           }
+           window.location.href = newUrl;
+-        }
+-      });
++        });
++      }
+     }
+   }
+ })();
