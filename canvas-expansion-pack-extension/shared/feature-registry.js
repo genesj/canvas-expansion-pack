@@ -20,9 +20,13 @@
  *   seeAt        Canvas path where the result appears. :course and :account
  *                are filled in from the user's site when known
  *   experimental true = off by default and labelled Experimental
- *   group        key into SCRIPT_GROUPS (how and where its files are injected)
+ *   group        key into SCRIPT_GROUPS (how its files are injected)
+ *   paths        where on the site its files are injected (default: the
+ *                group's paths), e.g. ['courses/*']
  *   files        the feature's own files
  *   needs        shared files it depends on (injected if any feature needs them)
+ *   tool         for admin tools opened from a menu: { name, file }. The
+ *                file is injected on demand by background.js, never up front
  */
 (() => {
   'use strict';
@@ -76,8 +80,22 @@
         'content/features/fudge-points.js',
         'content/features/module-breadcrumbs.js',
         'content/features/advanced-reports.js',
+        'content/admin-tools-menu.js',
+        'content/features/admin-crosslist.js',
+        'content/features/admin-enroll.js',
         'content/main.js', // always last: starts the features
       ],
+    },
+    // The extension-side helper (content/bridge.js): runs on every page of
+    // an enabled site, whatever is turned on. See that file.
+    bridge: {
+      id: 'cep-bridge',
+      world: 'ISOLATED',
+      runAt: 'document_idle',
+      paths: ['*'],
+      always: true,
+      base: ['content/bridge.js'],
+      order: ['content/bridge.js'],
     },
   };
 
@@ -155,6 +173,34 @@
       files: ['content/features/advanced-reports.js'],
       needs: ['content/new-quizzes.js'],
     },
+    {
+      id: 'admin-crosslist',
+      title: 'Cross-list sections',
+      description: 'Adds "Cross-list sections" to a green "Admin Tools" menu on the account Courses page. Moves sections from up to nine courses into one primary course, with a plain-language preview, an audit record you can copy, and Undo.',
+      audience: 'admins',
+      area: 'Admin: Courses',
+      source: 'techconsigliere',
+      seeAt: '/accounts/:account',
+      group: 'page',
+      paths: ['accounts/*'],
+      files: ['content/features/admin-crosslist.js'],
+      needs: ['content/admin-tools-menu.js'],
+      tool: { name: 'crosslist', file: 'vendor/canvadmintools/src/crosslist.js' },
+    },
+    {
+      id: 'admin-enroll',
+      title: 'Add or remove one enrollment',
+      description: 'Adds "Add or remove an enrollment" to the Admin Tools menu. Puts one person on one section in one role (or takes them off), including concluded courses, using a two-line SIS import. Needs the Import SIS Data permission, and the enrollment becomes SIS-managed.',
+      audience: 'admins',
+      area: 'Admin: Courses',
+      source: 'techconsigliere',
+      seeAt: '/accounts/:account',
+      group: 'page',
+      paths: ['accounts/*'],
+      files: ['content/features/admin-enroll.js'],
+      needs: ['content/admin-tools-menu.js'],
+      tool: { name: 'enroll', file: 'vendor/canvadmintools/src/enroll.js' },
+    },
   ];
 
   const isEnabled = (feature, stored = {}) =>
@@ -162,13 +208,30 @@
 
   // The files to inject for one script group, given the saved on/off choices.
   // Returns [] when no feature in the group is on.
+  const enabledIn = (groupKey, stored) =>
+    FEATURES.filter(f => f.group === groupKey && isEnabled(f, stored));
+
   function filesFor(groupKey, stored) {
     const group = SCRIPT_GROUPS[groupKey];
-    const on = FEATURES.filter(f => f.group === groupKey && isEnabled(f, stored));
-    if (!on.length) return [];
+    const on = enabledIn(groupKey, stored);
+    if (!on.length && !group.always) return [];
     const wanted = new Set([...group.base, ...on.flatMap(f => [...f.needs, ...f.files])]);
     return group.order.filter(file => wanted.has(file));
   }
 
-  globalThis.CEP_REGISTRY = Object.freeze({ SOURCES, AUDIENCES, SCRIPT_GROUPS, FEATURES, isEnabled, filesFor });
+  // Where on a site one script group is injected: the paths of its enabled
+  // features (e.g. ['courses/*', 'accounts/*']).
+  function pathsFor(groupKey, stored) {
+    const group = SCRIPT_GROUPS[groupKey];
+    if (group.always) return group.paths;
+    return [...new Set(enabledIn(groupKey, stored).flatMap(f => f.paths || group.paths))];
+  }
+
+  // The admin tool with this name, if its feature is turned on.
+  const enabledTool = (name, stored) =>
+    FEATURES.find(f => f.tool?.name === name && isEnabled(f, stored))?.tool || null;
+
+  globalThis.CEP_REGISTRY = Object.freeze({
+    SOURCES, AUDIENCES, SCRIPT_GROUPS, FEATURES, isEnabled, filesFor, pathsFor, enabledTool,
+  });
 })();

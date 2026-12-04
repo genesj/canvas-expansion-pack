@@ -32,7 +32,8 @@ async function doSync() {
   for (const [key, group] of Object.entries(CEP_REGISTRY.SCRIPT_GROUPS)) {
     const files = CEP_REGISTRY.filesFor(key, stored);
     // "https://canvas.example.edu/*"  ->  "https://canvas.example.edu/courses/*"
-    const matches = hosts.flatMap(o => group.paths.map(p => o.slice(0, -1) + p));
+    const paths = CEP_REGISTRY.pathsFor(key, stored);
+    const matches = hosts.flatMap(o => paths.map(p => o.slice(0, -1) + p));
 
     if (!files.length || !matches.length) {
       if (registered.has(group.id)) await chrome.scripting.unregisterContentScripts({ ids: [group.id] });
@@ -60,12 +61,34 @@ chrome.storage.onChanged.addListener((changes, area) => {
   if (area === 'local' && changes.features) syncQuietly();
 });
 
-// The popup asks for a sync and waits for it, so it only reloads the tab
-// once the script is registered (or unregistered).
+// Opens an admin tool (e.g. Cross-list) in the tab that asked, via
+// content/bridge.js. Only tools from the registry whose feature is on, and
+// only in tabs on a site the user turned the extension on for.
+async function runAdminTool(name, tab) {
+  const { features: stored = {} } = await chrome.storage.local.get('features');
+  const tool = CEP_REGISTRY.enabledTool(name, stored);
+  if (!tool || !tab?.id || !tab.url) return;
+  const origin = new URL(tab.url).origin;
+  if (!(await chrome.permissions.contains({ origins: [`${origin}/*`] }))) return;
+  await chrome.scripting.executeScript({
+    target: { tabId: tab.id },
+    world: 'MAIN', // where the tools run as bookmarklets, so they behave the same
+    files: [tool.file],
+  });
+}
+
 chrome.runtime.onMessage.addListener((message, sender, sendResponse) => {
-  if (message?.type !== 'sync') return undefined;
-  sync().then(
-    () => sendResponse({ ok: true }),
-    e => sendResponse({ ok: false, error: String(e?.message || e) }));
-  return true; // answer asynchronously
+  // The popup asks for a sync and waits for it, so it only reloads the tab
+  // once the scripts are registered (or unregistered).
+  if (message?.type === 'sync') {
+    sync().then(
+      () => sendResponse({ ok: true }),
+      e => sendResponse({ ok: false, error: String(e?.message || e) }));
+    return true; // answer asynchronously
+  }
+  if (message?.type === 'run-admin-tool' && sender.tab) {
+    runAdminTool(String(message.tool), sender.tab)
+      .catch(e => console.error('[Canvas Expansion Pack] could not open admin tool:', e));
+  }
+  return undefined;
 });

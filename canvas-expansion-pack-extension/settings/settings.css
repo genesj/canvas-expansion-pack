@@ -52,13 +52,40 @@ code { font: 13px/1.4 Menlo, Consolas, monospace; background: var(--bg); padding
 .feature:first-child { border-top: 0; }
 .feature input { margin-top: 4px; flex: none; width: 18px; height: 18px; accent-color: var(--green); }
 .group-switch { width: 16px; height: 16px; accent-color: var(--green); }
+.feature-head { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 8px; }
 .feature-title { font-weight: 700; cursor: pointer; }
 .feature-desc { margin: 2px 0 4px; }
 .feature-meta { display: flex; flex-wrap: wrap; gap: 4px 16px; color: var(--muted); font-size: 13px; margin: 0; }
 .badge {
-  display: inline-block; margin-left: 8px; padding: 0 6px; border-radius: 10px;
-  font-size: 12px; font-weight: 700; color: #fff; background: var(--amber); vertical-align: 1px;
+  display: inline-block; padding: 0 6px; border-radius: 10px;
+  font-size: 12px; font-weight: 700; color: #fff; background: var(--amber);
 }
+
+.site { margin: 10px 0; }
+.site select { font: inherit; padding: 3px 6px; border: 1px solid var(--line); border-radius: 4px; }
+.muted { color: var(--muted); }
+
+/* Credit bubble: a small (i) that opens a note naming the author. */
+.credit { display: inline-flex; align-items: center; gap: 6px; }
+.info {
+  width: 18px; height: 18px; border-radius: 50%; padding: 0;
+  border: 1px solid var(--muted); background: #fff; color: var(--muted);
+  font: italic 700 12px/16px Georgia, serif; cursor: pointer;
+}
+.info[aria-expanded="true"] { background: var(--blue); border-color: var(--blue); color: #fff; }
+.bubble {
+  font-size: 13px; color: var(--ink); background: #fff;
+  border: 1px solid var(--line); border-radius: 12px; padding: 1px 10px;
+}
+
+/* Admins group when the user isn't (known to be) an admin on the site. */
+.admin-status { font-size: 14px; padding: 8px 12px; border-radius: 4px; margin: 4px 0 8px; }
+.admin-status.ok { background: #EAF6EF; border: 1px solid var(--green); }
+.admin-status.locked { background: #FFF6EC; border: 1px solid var(--amber); }
+.check-note { color: var(--ink); }
+.is-locked .features, .is-locked .area-switch, .is-locked .audience-head .group-switch-label { opacity: .55; }
+.is-locked input:disabled { cursor: not-allowed; }
+button.link:disabled { color: var(--muted); text-decoration: none; cursor: default; }
 
 footer { padding-bottom: 32px; color: var(--muted); font-size: 13px; }
 button.link { background: none; border: 0; padding: 0; color: var(--blue); font: inherit; text-decoration: underline; cursor: pointer; }

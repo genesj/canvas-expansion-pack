@@ -53,6 +53,12 @@ $('settings').addEventListener('click', e => {
     ? 'If you don\u2019t see the tools on a course page, reload it.'
     : 'Only turn this on for your school\u2019s Canvas site. The page will reload, so save any work first.';
 
+  // Sites turned on before admin checks existed have never been checked:
+  // opening the popup there counts as the user action that allows one.
+  if (enabled && (await CEP_SITES.get(url.host)).admin === undefined) {
+    CEP_SITES.checkAdmin(tab.id, url.host).catch(() => {});
+  }
+
   const toggle = $('toggle');
   toggle.textContent = enabled ? 'Turn off and reload' : 'Turn on and reload';
   toggle.classList.toggle('off', enabled);
@@ -70,6 +76,9 @@ $('settings').addEventListener('click', e => {
 
       const reply = await chrome.runtime.sendMessage({ type: 'sync' });
       if (!reply?.ok) throw new Error(reply?.error || 'the extension did not respond');
+      // Turning a site on is the one time we ask Canvas about admin rights
+      // (see shared/site-status.js). It never blocks turning on.
+      if (!enabled) await CEP_SITES.checkAdmin(tab.id, url.host).catch(() => {});
       await chrome.tabs.reload(tab.id);
       window.close();
     } catch (e) {

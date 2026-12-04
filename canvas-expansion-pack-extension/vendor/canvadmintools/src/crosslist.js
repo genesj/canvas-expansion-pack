@@ -58,19 +58,9 @@
       SHELL  = '#F4F9FD',
       FIELD  = '#7A8791';   // input/select borders: 3:1 against white
 
-  var FONT = '14px/1.5 "Fira Sans", "Helvetica Neue", "Segoe UI", Arial, sans-serif';
-  // Fira Sans via the FontFace API: governed by font-src only, no <style>
-  // element, so it stays CSP-safe. Falls back to the system font if blocked.
-  try {
-    if (window.FontFace && document.fonts && !window.__tcFira) {
-      window.__tcFira = true;
-      var FB = 'https://techconsigliere.github.io/CanvAdminTools/fonts/';
-      [['400', 'Regular'], ['500', 'Medium'], ['600', 'SemiBold'], ['700', 'Bold']].forEach(function (w) {
-        new FontFace('Fira Sans', 'url(' + FB + 'FiraSans-' + w[1] + '.woff) format("woff")', { weight: w[0] })
-          .load().then(function (f) { document.fonts.add(f); }).catch(function () {});
-      });
-    }
-  } catch (e) {}
+  // Canvas Expansion Pack: use Canvas's own font, so the panel looks native
+  // and nothing is downloaded from outside the Canvas site.
+  var FONT = '14px/1.5 "Lato Extended", "Lato", "Helvetica Neue", Helvetica, Arial, sans-serif';
 
 
   /* ---------- Canvas plumbing --------------------------------------- */
@@ -937,6 +927,23 @@
         });
         actions.appendChild(undo);
       }
+
+      // Canvas Expansion Pack: start a fresh cross-list without going back to
+      // the menu. Closes this panel and asks the extension to open a new, empty
+      // one (content/bridge.js listens for this event). Run as a bookmarklet,
+      // nothing listens, so the panel just closes.
+      var again = button('Start another cross-list');
+      again.addEventListener('click', function () {
+        var question = !undo ? '' : !undo.disabled
+          ? 'Start a new cross-list? Undo for the run you just finished will no longer be ' +
+            'available. Copy the audit record first.'
+          : 'Start a new cross-list? If Undo is still returning sections, wait for "Undo finished" ' +
+            'first, or its progress will not be shown.';
+        if (question && !window.confirm(question)) { return; }
+        closePanel();
+        document.dispatchEvent(new CustomEvent('cep:run-admin-tool', { detail: 'crosslist' }));
+      });
+      actions.appendChild(again);
     });
   }
 

@@ -66,19 +66,9 @@
       SHELL  = '#F4F9FD',
       FIELD  = '#7A8791';   // input/select borders: 3:1 against white
 
-  var FONT = '14px/1.5 "Fira Sans", "Helvetica Neue", "Segoe UI", Arial, sans-serif';
-  // Fira Sans via the FontFace API: governed by font-src only, no <style>
-  // element, so it stays CSP-safe. Falls back to the system font if blocked.
-  try {
-    if (window.FontFace && document.fonts && !window.__tcFira) {
-      window.__tcFira = true;
-      var FB = 'https://techconsigliere.github.io/CanvAdminTools/fonts/';
-      [['400', 'Regular'], ['500', 'Medium'], ['600', 'SemiBold'], ['700', 'Bold']].forEach(function (w) {
-        new FontFace('Fira Sans', 'url(' + FB + 'FiraSans-' + w[1] + '.woff) format("woff")', { weight: w[0] })
-          .load().then(function (f) { document.fonts.add(f); }).catch(function () {});
-      });
-    }
-  } catch (e) {}
+  // Canvas Expansion Pack: use Canvas's own font, so the panel looks native
+  // and nothing is downloaded from outside the Canvas site.
+  var FONT = '14px/1.5 "Lato Extended", "Lato", "Helvetica Neue", Helvetica, Arial, sans-serif';
 
   var MONO = '12px/1.6 "SFMono-Regular", Consolas, "Liberation Mono", Menlo, monospace';
 

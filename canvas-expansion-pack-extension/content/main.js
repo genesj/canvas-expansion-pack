@@ -1,4 +1,4 @@
-// Canvas Expansion Pack: bootstrap. Must be the last file in SCRIPT_FILES (background.js).
+// Canvas Expansion Pack: bootstrap. Must be the last file in the "page" group order (shared/feature-registry.js).
 
 (() => {
   'use strict';
