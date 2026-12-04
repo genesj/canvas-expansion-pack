@@ -254,6 +254,24 @@
       const menu = el('div', { className: 'cbt cbt-menu', role: 'menu', hidden: true, ariaLabel: label }, ...entries);
       let override = null;
   
+      // The right edge the menu must stay inside: the visible part of the
+      // nearest scrolling box around the button, not counting its scrollbar.
+      // Some Canvas pages scroll an inner panel instead of the page, so its
+      // scrollbar sits inside the window. Otherwise, the page's own width
+      // (clientWidth leaves out the page scrollbar; innerWidth includes it).
+      function rightEdge() {
+        let edge = document.documentElement.clientWidth || innerWidth;
+        for (let n = button.parentElement; n && n !== document.documentElement; n = n.parentElement) {
+          const { overflowX, overflowY } = getComputedStyle(n);
+          if (/(auto|scroll)/.test(overflowY + overflowX) && n.scrollHeight > n.clientHeight) {
+            const box = n.getBoundingClientRect();
+            edge = Math.min(edge, box.left + n.clientLeft + n.clientWidth);
+            break;
+          }
+        }
+        return edge;
+      }
+
       // Just below the button, left edges lined up, kept inside the window
       // using the menu's real width. Some Canvas pages give an ancestor a
       // transform, which moves position:fixed elements away from where they
@@ -266,9 +284,7 @@
         const m = menu.getBoundingClientRect();
         const dx = m.left - r.left;
         const dy = m.top - (r.bottom + 4);
-        // clientWidth leaves out the page's scrollbar; innerWidth includes it.
-        const viewWidth = document.documentElement.clientWidth || innerWidth;
-        const left = Math.max(8, Math.min(r.left, viewWidth - m.width - 8));
+        const left = Math.max(8, Math.min(r.left, rightEdge() - m.width - 8));
         menu.style.left = `${left - dx}px`;
         menu.style.top = `${r.bottom + 4 - dy}px`;
       }
