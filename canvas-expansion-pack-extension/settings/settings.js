@@ -7,8 +7,8 @@
 // kept, so changing a default in the registry reaches everyone who hasn't
 // chosen otherwise.
 //
-// The site picker chooses which enabled Canvas site the "Where" links point
-// at and whose admin status applies (shared/site-status.js). The Admins
+// Feature choices apply to every enabled Canvas site. The site picker only
+// chooses whose admin status applies (shared/site-status.js). The Admins
 // group is shown to everyone but locked unless that site says the user is
 // an admin; locked switches keep their state.
 //
@@ -60,23 +60,23 @@
 
   // ---------- pieces ----------------------------------------------------
 
-  // "/courses/:course/modules" -> a link on the picked site, or plain text
-  // with a hint when we don't know the course/account yet.
-  function whereLink(path) {
-    const missing = [];
-    const filled = path
-      .replace(':course', () => site.lastCourse || (missing.push('course'), ':course'))
-      .replace(':account', () => site.accountId || (missing.push('account'), ':account'));
-    if (host && !missing.length) {
-      const href = `https://${host}${filled}`;
-      return el('a', { href, target: '_blank', rel: 'noopener', textContent: `${host}${filled}` });
+  // "/courses/:course/modules" -> an example address, not a link: the parts
+  // the user fills in (their Canvas site, a course or account ID) are shown as
+  // placeholders. Settings apply to every enabled site, so no one site is used.
+  function exampleUrl(path) {
+    const ph = text => el('span', { className: 'placeholder', textContent: text });
+    const parts = [ph('your-canvas-site')];
+    for (const piece of path.split(/(:course|:account)/)) {
+      if (piece === ':course') parts.push(ph('course-id'));
+      else if (piece === ':account') parts.push(ph('account-id'));
+      else if (piece) parts.push(piece);
     }
-    const hint = !host ? '' : missing.includes('course')
-      ? ' (open any course on your site and this becomes a link)'
-      : ' (open your account in Canvas and this becomes a link)';
-    return el('span', {}, el('code', { textContent: path }), hint);
+    return el('code', { className: 'example' }, 'https://', ...parts);
   }
 
+  // The (i) next to each title: a tooltip naming who made the feature. It
+  // shows on hover or keyboard focus; a click (or tap) keeps it open until
+  // Esc or a click elsewhere, so the project link inside can be used.
   let bubbleCount = 0;
   function creditBubble(f) {
     const source = SOURCES[f.source];
@@ -84,17 +84,21 @@
     const id = `credit-${++bubbleCount}`;
     const button = el('button', { type: 'button', className: 'info', textContent: 'i' });
     button.setAttribute('aria-label', `Who made ${f.title}`);
+    button.setAttribute('aria-describedby', id);
     button.setAttribute('aria-expanded', 'false');
-    button.setAttribute('aria-controls', id);
-    const note = el('span', { id, className: 'bubble', role: 'note', hidden: true },
+    const tip = el('span', { id, className: 'bubble', role: 'tooltip' },
       'From ',
       el('a', { href: source.url, target: '_blank', rel: 'noopener', textContent: source.project }),
       ` by ${source.author}. ${source.license} license.`);
-    button.addEventListener('click', () => {
-      note.hidden = !note.hidden;
-      button.setAttribute('aria-expanded', String(!note.hidden));
-    });
-    return el('span', { className: 'credit' }, button, note);
+    const wrap = el('span', { className: 'credit' }, button, tip);
+    const pin = on => {
+      wrap.classList.toggle('pinned', on);
+      button.setAttribute('aria-expanded', String(on));
+    };
+    button.addEventListener('click', () => pin(!wrap.classList.contains('pinned')));
+    wrap.addEventListener('keydown', e => { if (e.key === 'Escape') { pin(false); button.blur(); } });
+    wrap.__unpin = () => pin(false);
+    return wrap;
   }
 
   function featureRow(f, locked) {
@@ -113,7 +117,7 @@
           f.experimental ? el('span', { className: 'badge', textContent: 'Experimental' }) : null,
           creditBubble(f)),
         el('p', { id: descId, className: 'feature-desc', textContent: f.description }),
-        f.seeAt ? el('p', { className: 'feature-meta' }, 'Where: ', whereLink(f.seeAt)) : null));
+        f.seeAt ? el('p', { className: 'feature-meta' }, 'Example: ', exampleUrl(f.seeAt)) : null));
   }
 
   function groupSwitch(label, ids, locked) {
@@ -176,7 +180,7 @@
     }
     const select = el('select', { id: 'site-select' }, ...hosts.map(h => el('option', { value: h, textContent: h, selected: h === host })));
     select.addEventListener('change', async () => { host = select.value; site = await SITES.get(host); checkNote = ''; render(); });
-    box.replaceChildren(el('label', { htmlFor: 'site-select' }, 'Show links and admin status for: '), select);
+    box.replaceChildren(el('label', { htmlFor: 'site-select' }, 'Show admin status for: '), select);
   }
 
   function render() {
@@ -219,6 +223,11 @@
     await chrome.storage.local.set({ features: {} });
     render();
     $('reload').hidden = false;
+  });
+
+  // A click anywhere else closes an open credit tooltip.
+  document.addEventListener('pointerdown', e => {
+    for (const w of document.querySelectorAll('.credit.pinned')) if (!w.contains(e.target)) w.__unpin();
   });
 
   // Keep up if the popup finishes an admin check while this page is open.

@@ -433,7 +433,7 @@
   panel.__tcClose = closePanel;
   function lockForm() {
     Array.prototype.forEach.call(panel.querySelectorAll('input, select, button'), function (b) {
-      if (b !== closeBtn && b !== dockBtn) { b.disabled = true; b.style.opacity = '.55'; b.style.cursor = 'default'; }
+      if (b !== closeBtn && b !== dockBtn && b !== newBtn) { b.disabled = true; b.style.opacity = '.55'; b.style.cursor = 'default'; }
     });
   }
   var dockBtn = button('Move to left side');
@@ -444,8 +444,20 @@
     panel.style.top = '16px';
     dockBtn.textContent = onRight ? 'Move to right side' : 'Move to left side';
   });
+  // Canvas Expansion Pack: "New cross-list" closes this panel and asks the
+  // extension to open a fresh, empty one (content/bridge.js listens for the
+  // event). Run as a bookmarklet, nothing listens, so the panel just closes.
+  var newBtn = button('New cross-list');
+  newBtn.addEventListener('click', function () {
+    if (running) { closePanel(); return; }   // same "stop after this section?" question as Close
+    if (lastMoved.length && !window.confirm('Start a new cross-list? The Undo button and audit record ' +
+        'for the run you just finished will be gone. Copy the audit record first if you need it.')) { return; }
+    closePanel();
+    document.dispatchEvent(new CustomEvent('cep:run-admin-tool', { detail: 'crosslist' }));
+  });
   var headBtns = el('div', { display: 'flex', gap: '8px', alignItems: 'center', flex: '0 0 auto' });
   headBtns.appendChild(dockBtn);
+  headBtns.appendChild(newBtn);
   headBtns.appendChild(closeBtn);
   head.appendChild(headBtns);
   panel.appendChild(head);
@@ -927,23 +939,6 @@
         });
         actions.appendChild(undo);
       }
-
-      // Canvas Expansion Pack: start a fresh cross-list without going back to
-      // the menu. Closes this panel and asks the extension to open a new, empty
-      // one (content/bridge.js listens for this event). Run as a bookmarklet,
-      // nothing listens, so the panel just closes.
-      var again = button('Start another cross-list');
-      again.addEventListener('click', function () {
-        var question = !undo ? '' : !undo.disabled
-          ? 'Start a new cross-list? Undo for the run you just finished will no longer be ' +
-            'available. Copy the audit record first.'
-          : 'Start a new cross-list? If Undo is still returning sections, wait for "Undo finished" ' +
-            'first, or its progress will not be shown.';
-        if (question && !window.confirm(question)) { return; }
-        closePanel();
-        document.dispatchEvent(new CustomEvent('cep:run-admin-tool', { detail: 'crosslist' }));
-      });
-      actions.appendChild(again);
     });
   }
 

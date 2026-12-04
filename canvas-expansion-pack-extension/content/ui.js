@@ -253,16 +253,31 @@
       const menu = el('div', { className: 'cbt cbt-menu', role: 'menu', hidden: true, ariaLabel: label }, ...entries);
       let override = null;
   
-      function open() {
+      // Just below the button, left edges lined up, kept inside the window
+      // using the menu's real width. Some Canvas pages give an ancestor a
+      // transform, which moves position:fixed elements away from where they
+      // were put; measuring where the menu actually landed and correcting by
+      // the difference keeps it under the button either way.
+      function position() {
         const r = button.getBoundingClientRect();
         menu.style.top = `${r.bottom + 4}px`;
-        menu.style.left = `${Math.max(8, Math.min(r.left, innerWidth - 260))}px`;
+        menu.style.left = `${r.left}px`;
+        const m = menu.getBoundingClientRect();
+        const dx = m.left - r.left;
+        const dy = m.top - (r.bottom + 4);
+        const left = Math.max(8, Math.min(r.left, innerWidth - m.width - 8));
+        menu.style.left = `${left - dx}px`;
+        menu.style.top = `${r.bottom + 4 - dy}px`;
+      }
+      function open() {
         if (!menu.isConnected) document.body.append(menu);
         menu.hidden = false;
+        position();
         button.setAttribute('aria-expanded', 'true');
         entries[0]?.focus();
         document.addEventListener('pointerdown', onOutside, true);
         addEventListener('scroll', onScroll, true);
+        addEventListener('resize', position);
       }
       function close(refocus) {
         if (menu.hidden) return;
@@ -270,6 +285,7 @@
         button.setAttribute('aria-expanded', 'false');
         document.removeEventListener('pointerdown', onOutside, true);
         removeEventListener('scroll', onScroll, true);
+        removeEventListener('resize', position);
         if (refocus) button.focus();
       }
       const onOutside = e => { if (!menu.contains(e.target) && !button.contains(e.target)) close(false); };

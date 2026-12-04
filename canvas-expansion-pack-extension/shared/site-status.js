@@ -2,12 +2,10 @@
  * Canvas Expansion Pack: what we know about each enabled Canvas site.
  *
  * Saved in storage.local under "sites":
- *   { [host]: { admin: true|false|null, accountId, lastCourse, checkedAt } }
+ *   { [host]: { admin: true|false|null, checkedAt } }
  *
  *   admin       true if the user administers at least one account or
  *               sub-account there; null if it couldn't be checked
- *   accountId   an account they administer (the top-most one), for links
- *   lastCourse  the last course opened there, for "where to see it" links
  *   checkedAt   when admin was last asked of Canvas (ms since epoch)
  *
  * Admin rights are asked of Canvas only on a user action: turning a site on
@@ -43,15 +41,14 @@
         world: 'MAIN',
         func: async () => {
           try {
-            const r = await fetch('/api/v1/accounts?per_page=100', {
+            const r = await fetch('/api/v1/accounts?per_page=1', {
               credentials: 'same-origin',
               headers: { Accept: 'application/json', 'X-Requested-With': 'XMLHttpRequest' },
             });
             // Non-admins get an empty list (200). Anything else: couldn't tell.
             if (!r.ok) return { ok: false, status: r.status };
             const list = JSON.parse((await r.text()).replace(/^while\(1\);/, ''));
-            const top = list.find(a => !a.parent_account_id) || list[0];
-            return { ok: true, admin: list.length > 0, accountId: top ? String(top.id) : null };
+            return { ok: true, admin: list.length > 0 };
           } catch (e) { return { ok: false, error: String(e && e.message || e) }; }
         },
       });
@@ -62,9 +59,7 @@
       await update(host, { admin: null, checkedAt: Date.now() });
       return { admin: null, error: result && (result.error || `HTTP ${result.status}`) };
     }
-    const changes = { admin: result.admin, checkedAt: Date.now() };
-    if (result.accountId) changes.accountId = result.accountId;
-    return update(host, changes);
+    return update(host, { admin: result.admin, checkedAt: Date.now() });
   }
 
   globalThis.CEP_SITES = Object.freeze({ get, update, checkAdmin });

@@ -17,8 +17,9 @@
  *   audience     'everyone' | 'teachers' | 'admins'  (top-level group in Settings)
  *   area         second-level group, e.g. 'Course: Modules'
  *   source       key into SOURCES (who wrote it; shown in the credit bubble)
- *   seeAt        Canvas path where the result appears. :course and :account
- *                are filled in from the user's site when known
+ *   seeAt        example Canvas path where the result appears, shown in
+ *                Settings as an example address. :course and :account are
+ *                shown as placeholders for the user to fill in
  *   experimental true = off by default and labelled Experimental
  *   group        key into SCRIPT_GROUPS (how its files are injected)
  *   paths        where on the site its files are injected (default: the
@@ -86,13 +87,13 @@
         'content/main.js', // always last: starts the features
       ],
     },
-    // The extension-side helper (content/bridge.js): runs on every page of
-    // an enabled site, whatever is turned on. See that file.
+    // The extension-side helper (content/bridge.js): runs on account pages
+    // of an enabled site, whatever is turned on. See that file.
     bridge: {
       id: 'cep-bridge',
       world: 'ISOLATED',
       runAt: 'document_idle',
-      paths: ['*'],
+      paths: ['accounts/*'],
       always: true,
       base: ['content/bridge.js'],
       order: ['content/bridge.js'],
