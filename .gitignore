@@ -2,3 +2,8 @@
 *.rar
 *.tar.gz
 *.7z
+
+# Development
+node_modules/
+.dev-profiles/
+web-ext-artifacts/
