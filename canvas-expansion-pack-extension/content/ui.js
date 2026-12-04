@@ -54,7 +54,7 @@
         align-items: center;
         vertical-align: middle;
         min-height: 2.375rem;
-        margin-right: 6px;
+        margin: 3px 6px 3px 0; /* top and bottom too, so buttons don't touch when the toolbar wraps */
         padding: 0 0.75rem;
         background: var(--cbt-launch);
         color: var(--cbt-launch-text);
@@ -128,6 +128,7 @@
         position: fixed;
         z-index: 10001;
         min-width: 240px;
+        max-width: calc(100vw - 32px); /* small screens: wrap the hints instead of running off the edge */
         padding: 4px 0;
         background: #fff;
         border: 1px solid var(--cbt-border);
@@ -265,7 +266,9 @@
         const m = menu.getBoundingClientRect();
         const dx = m.left - r.left;
         const dy = m.top - (r.bottom + 4);
-        const left = Math.max(8, Math.min(r.left, innerWidth - m.width - 8));
+        // clientWidth leaves out the page's scrollbar; innerWidth includes it.
+        const viewWidth = document.documentElement.clientWidth || innerWidth;
+        const left = Math.max(8, Math.min(r.left, viewWidth - m.width - 8));
         menu.style.left = `${left - dx}px`;
         menu.style.top = `${r.bottom + 4 - dy}px`;
       }

@@ -20,7 +20,9 @@
   shared.adminTools = tools;
 
   addStyles(`
-    .cbt-admin-tools-slot { display: inline-flex; align-items: center; margin: 0 6px; }
+    .cbt-admin-tools-slot { display: inline-flex; align-items: center; margin: 4px 6px; }
+    /* Narrow windows stack Canvas's toolbar: line up with it and leave a gap. */
+    @media (max-width: 768px) { .cbt-admin-tools-slot { margin: 8px 0; } }
     .cbt-admin-tools-slot .cbt-launch { margin-right: 0; }
   `);
 

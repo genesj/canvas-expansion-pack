@@ -9,7 +9,7 @@
      });
    }
    var dockBtn = button('Move to left side');
-@@ -441,9 +441,21 @@
+@@ -441,9 +441,57 @@
      else { panel.style.left = 'auto'; panel.style.right = '16px'; }
      panel.style.top = '16px';
      dockBtn.textContent = onRight ? 'Move to right side' : 'Move to left side';
@@ -17,11 +17,47 @@
 +  // Canvas Expansion Pack: "New cross-list" closes this panel and asks the
 +  // extension to open a fresh, empty one (content/bridge.js listens for the
 +  // event). Run as a bookmarklet, nothing listens, so the panel just closes.
++  // After a run, the first click asks inside the panel: the button becomes
++  // "Yes, start new" under the pointer, Close becomes Cancel, and the rest of
++  // the panel greys out with the reason. Esc or a click on the grey cancels.
 +  var newBtn = button('New cross-list');
++  var cancelBtn = button('Cancel');
++  var confirming = null;
++  function endConfirm() {
++    if (!confirming) { return; }
++    confirming.remove();
++    confirming = null;
++    newBtn.textContent = 'New cross-list';
++    newBtn.style.background = '#fff'; newBtn.style.color = INK;
++    newBtn.style.borderColor = LINE; newBtn.style.fontWeight = '400';
++    cancelBtn.replaceWith(closeBtn);
++  }
++  function startConfirm() {
++    confirming = el('div', {
++      position: 'absolute', left: '0', right: '0', bottom: '0', top: head.offsetHeight + 'px',
++      background: 'rgba(28,32,35,.45)', borderRadius: '0 0 8px 8px', padding: '12px 18px', zIndex: '2'
++    });
++    confirming.appendChild(el('div', {
++      background: '#fff', border: '1px solid ' + LINE, borderRadius: '6px', padding: '12px 14px',
++      boxShadow: '0 4px 16px rgba(0,0,0,.2)', lineHeight: '1.5'
++    }, 'Start a new cross-list? The Undo button and audit record for the run you just finished ' +
++       'will be gone. Copy the audit record first if you need it.'));
++    confirming.addEventListener('mousedown', function (ev) { if (ev.target === confirming) { endConfirm(); } });
++    panel.appendChild(confirming);
++    newBtn.textContent = 'Yes, start new';
++    newBtn.style.background = BLUE; newBtn.style.color = '#fff';
++    newBtn.style.borderColor = BLUE; newBtn.style.fontWeight = '700';
++    closeBtn.replaceWith(cancelBtn);
++    newBtn.focus();
++  }
++  cancelBtn.addEventListener('click', function () { endConfirm(); newBtn.focus(); });
++  panel.addEventListener('keydown', function (ev) {
++    if (confirming && ev.key === 'Escape') { ev.preventDefault(); ev.stopPropagation(); endConfirm(); newBtn.focus(); }
++  }, true);
 +  newBtn.addEventListener('click', function () {
 +    if (running) { closePanel(); return; }   // same "stop after this section?" question as Close
-+    if (lastMoved.length && !window.confirm('Start a new cross-list? The Undo button and audit record ' +
-+        'for the run you just finished will be gone. Copy the audit record first if you need it.')) { return; }
++    if (lastMoved.length && !confirming) { startConfirm(); return; }
++    endConfirm();
 +    closePanel();
 +    document.dispatchEvent(new CustomEvent('cep:run-admin-tool', { detail: 'crosslist' }));
    });
