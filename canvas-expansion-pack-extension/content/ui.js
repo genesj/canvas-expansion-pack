@@ -54,7 +54,7 @@
         align-items: center;
         vertical-align: middle;
         min-height: 2.375rem;
-        margin: 3px 6px 3px 0; /* top and bottom too, so buttons don't touch when the toolbar wraps */
+        margin-right: 6px;
         padding: 0 0.75rem;
         background: var(--cbt-launch);
         color: var(--cbt-launch-text);

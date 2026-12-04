@@ -20,9 +20,12 @@
   shared.adminTools = tools;
 
   addStyles(`
-    .cbt-admin-tools-slot { display: inline-flex; align-items: center; margin: 4px 6px; }
-    /* Narrow windows stack Canvas's toolbar: line up with it and leave a gap. */
-    @media (max-width: 768px) { .cbt-admin-tools-slot { margin: 8px 0; } }
+    .cbt-admin-tools-slot { display: inline-flex; align-items: center; margin: 0 6px; }
+    /* When Canvas stacks the toolbar (narrow windows), "+ Course" ends up on
+       the line below: line up with the left edge and leave a gap. The class is
+       set by measuring, not by a screen-width guess, so the full-width row
+       layout is never touched. */
+    .cbt-admin-tools-slot.cbt-stacked { margin: 0 0 8px; }
     .cbt-admin-tools-slot .cbt-launch { margin-right: 0; }
   `);
 
@@ -53,6 +56,15 @@
 
     let slot = null;
 
+    // Is "+ Course" on a line below the button (Canvas stacked the toolbar)?
+    function updateStacked() {
+      const create = findCreate();
+      if (!slot.isConnected || !create) return;
+      slot.classList.remove('cbt-stacked');
+      const stacked = create.getBoundingClientRect().top >= slot.getBoundingClientRect().bottom - 1;
+      slot.classList.toggle('cbt-stacked', stacked);
+    }
+
     function place() {
       const search = findSearch();
       const create = findCreate();
@@ -60,6 +72,7 @@
         const anchor = slotOf(create, search);
         if (slot.nextElementSibling !== anchor) anchor.before(slot);
         slot.firstElementChild.classList.remove('cbt-floating');
+        updateStacked();
         return true;
       }
       if (search) {
@@ -88,6 +101,8 @@
         debug('Admin Tools: could not find "Search courses" or "+ Create"; showing the button in the corner.');
         launch.float(menu.button);
       }
+
+      addEventListener('resize', updateStacked);
 
       // Canvas redraws this page (React) as you search or page through
       // results; put the button back if a redraw drops it. Cheap: it only
