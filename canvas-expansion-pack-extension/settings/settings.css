@@ -1,0 +1,65 @@
+/* Canvas Expansion Pack settings: Canvas-like colors and type (see popup.html). */
+:root {
+  --ink: #2D3B45;
+  --muted: #6B7780;
+  --line: #C7CDD1;
+  --hair: #E8EAEC;
+  --blue: #0374B5;
+  --green: #0B874B;
+  --amber: #BF4D00;
+  --bg: #F5F5F5;
+}
+* { box-sizing: border-box; }
+body {
+  margin: 0;
+  color: var(--ink);
+  background: var(--bg);
+  font: 15px/1.5 "Lato", "Helvetica Neue", Arial, sans-serif;
+}
+header, main, footer { max-width: 820px; margin: 0 auto; padding: 0 24px; }
+header { padding-top: 28px; }
+h1 { font-size: 24px; margin: 0 0 6px; }
+h2 { font-size: 19px; margin: 0; }
+p { margin: 0 0 10px; }
+a { color: var(--blue); }
+code { font: 13px/1.4 Menlo, Consolas, monospace; background: var(--bg); padding: 1px 4px; border-radius: 3px; }
+
+.notice {
+  background: #E5F3FC; border: 1px solid var(--blue); border-radius: 4px;
+  padding: 8px 12px;
+}
+
+.audience {
+  background: #fff; border: 1px solid var(--line); border-radius: 6px;
+  padding: 16px 20px; margin: 18px 0;
+}
+.audience-head { display: flex; align-items: center; justify-content: space-between; gap: 12px; }
+.audience-desc { color: var(--muted); margin: 2px 0 8px; }
+
+.area { border-top: 1px solid var(--hair); padding: 6px 0; }
+.area summary {
+  cursor: pointer; padding: 6px 0; display: flex; gap: 10px; align-items: baseline;
+  list-style-position: outside;
+}
+.area-title { font-weight: 700; }
+.area-count { color: var(--muted); font-size: 13px; }
+.area-switch { margin: 0 0 4px 0; }
+
+.group-switch-label { display: inline-flex; align-items: center; gap: 6px; font-size: 13px; color: var(--muted); cursor: pointer; }
+
+.features { list-style: none; margin: 0; padding: 0; }
+.feature { display: flex; gap: 12px; padding: 10px 0; border-top: 1px dashed var(--hair); }
+.feature:first-child { border-top: 0; }
+.feature input { margin-top: 4px; flex: none; width: 18px; height: 18px; accent-color: var(--green); }
+.group-switch { width: 16px; height: 16px; accent-color: var(--green); }
+.feature-title { font-weight: 700; cursor: pointer; }
+.feature-desc { margin: 2px 0 4px; }
+.feature-meta { display: flex; flex-wrap: wrap; gap: 4px 16px; color: var(--muted); font-size: 13px; margin: 0; }
+.badge {
+  display: inline-block; margin-left: 8px; padding: 0 6px; border-radius: 10px;
+  font-size: 12px; font-weight: 700; color: #fff; background: var(--amber); vertical-align: 1px;
+}
+
+footer { padding-bottom: 32px; color: var(--muted); font-size: 13px; }
+button.link { background: none; border: 0; padding: 0; color: var(--blue); font: inherit; text-decoration: underline; cursor: pointer; }
+:focus-visible { outline: 2px solid var(--blue); outline-offset: 2px; }

@@ -20,6 +20,12 @@ async function looksLikeCanvas(tabId) {
   } catch { return false; }
 }
 
+$('settings').addEventListener('click', e => {
+  e.preventDefault();
+  chrome.runtime.openOptionsPage();
+  window.close();
+});
+
 (async () => {
   const [tab] = await chrome.tabs.query({ active: true, currentWindow: true });
   let url = null;

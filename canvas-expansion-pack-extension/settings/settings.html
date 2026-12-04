@@ -1,0 +1,33 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Canvas Expansion Pack settings</title>
+  <link rel="stylesheet" href="settings.css">
+</head>
+<body>
+  <header>
+    <h1>Canvas Expansion Pack settings</h1>
+    <p>Choose which tools run on your Canvas sites. Changes are saved on this computer as you make them, and take effect when you reload your Canvas tabs.</p>
+    <p id="reload" class="notice" role="status" hidden>Saved. Reload any open Canvas tabs to see the change.</p>
+  </header>
+
+  <main id="groups" aria-live="polite"></main>
+
+  <footer>
+    <p>
+      <button id="reset" type="button" class="link">Restore the default settings</button>
+    </p>
+    <p>
+      Includes tools from <a href="https://github.com/genesj/canvas-expansion-pack" target="_blank" rel="noopener">Canvas Expansion Pack</a> by Gene Smith-James,
+      <a href="https://techconsigliere.github.io/CanvAdminTools/" target="_blank" rel="noopener">CanvAdminTools</a> by Chris Powell,
+      and <a href="https://code-with-ski.github.io/Canvas-LMS_Mods-Website/" target="_blank" rel="noopener">Canvas LMS Mods</a> by James Sekcienski.
+      All are MIT licensed.
+    </p>
+  </footer>
+
+  <script src="../shared/feature-registry.js"></script>
+  <script src="settings.js"></script>
+</body>
+</html>
