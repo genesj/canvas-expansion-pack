@@ -8,7 +8,9 @@
  *
  * Loaded as a plain script (no modules) by the Chrome service worker
  * (importScripts), the Firefox background page (manifest "scripts") and the
- * settings page (<script src>). It only defines globalThis.CEP_REGISTRY.
+ * settings page (<script src>), always after shared/mods-registry.js (the
+ * generated list of Canvas LMS Mods features). It only defines
+ * globalThis.CEP_REGISTRY.
  *
  * Adding a feature: add an entry to FEATURES. Fields:
  *   id           stable key; also the key under "features" in storage.local
@@ -21,6 +23,7 @@
  *                Settings as an example address. :course and :account are
  *                shown as placeholders for the user to fill in
  *   experimental true = off by default and labelled Experimental
+ *   default      on/off before the user chooses (default: !experimental)
  *   group        key into SCRIPT_GROUPS (how its files are injected)
  *   paths        where on the site its files are injected (default: the
  *                group's paths), e.g. ['courses/*']
@@ -36,18 +39,21 @@
     gene: {
       author: 'Gene Smith-James',
       project: 'Canvas Expansion Pack',
+      tag: 'Expansion Pack',
       url: 'https://github.com/genesj/canvas-expansion-pack',
       license: 'MIT',
     },
     techconsigliere: {
       author: 'Chris Powell',
       project: 'CanvAdminTools',
+      tag: 'CanvAdminTools',
       url: 'https://techconsigliere.github.io/CanvAdminTools/',
       license: 'MIT',
     },
     ski: {
       author: 'James Sekcienski',
       project: 'Canvas LMS Mods',
+      tag: 'Canvas LMS Mods',
       url: 'https://code-with-ski.github.io/Canvas-LMS_Mods-Website/',
       license: 'MIT',
     },
@@ -204,8 +210,31 @@
     },
   ];
 
+  // Canvas LMS Mods (shared/mods-registry.js, generated from the upstream
+  // project): one feature per setting, and one script group per upstream
+  // manifest entry, in the same order. They run in the extension's isolated
+  // context, as they do in Canvas LMS Mods itself.
+  const MODS = globalThis.CEP_MODS || { ENTRIES: [], FEATURES: [] };
+  for (const f of MODS.FEATURES) FEATURES.push({ ...f, source: 'ski', group: 'mods' });
+  for (const e of MODS.ENTRIES) {
+    SCRIPT_GROUPS[e.id] = {
+      id: `cep-${e.id}`,
+      kind: 'mods',
+      world: 'ISOLATED',
+      runAt: 'document_idle',
+      host: e.host,          // '*' or e.g. '*.beta.instructure.com'
+      paths: e.paths,
+      common: e.common,      // shared helpers every Mods page needs
+      js: e.js,
+      css: e.css,
+      utilities: e.utilities,
+    };
+  }
+
+  const defaultOf = feature =>
+    typeof feature.default === 'boolean' ? feature.default : !feature.experimental;
   const isEnabled = (feature, stored = {}) =>
-    typeof stored[feature.id] === 'boolean' ? stored[feature.id] : !feature.experimental;
+    typeof stored[feature.id] === 'boolean' ? stored[feature.id] : defaultOf(feature);
 
   // The files to inject for one script group, given the saved on/off choices.
   // Returns [] when no feature in the group is on.
@@ -232,7 +261,33 @@
   const enabledTool = (name, stored) =>
     FEATURES.find(f => f.tool?.name === name && isEnabled(f, stored))?.tool || null;
 
+  // What to register for one script group: { js, css, paths, host }, or
+  // null when nothing in it is turned on.
+  function scriptFor(groupKey, stored) {
+    const group = SCRIPT_GROUPS[groupKey];
+    if (group.kind !== 'mods') {
+      const js = filesFor(groupKey, stored);
+      return js.length ? { js, css: [], paths: pathsFor(groupKey, stored), host: '*' } : null;
+    }
+    const on = FEATURES.filter(f => f.group === 'mods' && isEnabled(f, stored));
+    const files = new Set(on.flatMap(f => f.files));
+    const owned = [...group.js, ...group.css].filter(f => files.has(f));
+    // A group's helpers load only alongside a feature file that needs them;
+    // the common group's helpers load whenever any Mods feature is on.
+    const active = owned.length > 0 || (group.common && on.some(f => f.files.length));
+    if (!active) return null;
+    const keep = f => files.has(f) || group.utilities.includes(f);
+    return { js: group.js.filter(keep), css: group.css.filter(keep), paths: group.paths, host: group.host };
+  }
+
+  // The settings Canvas LMS Mods' own scripts read (storage.local), from the
+  // on/off choices: { coursePeopleSortEnabled: true, ... }. Several settings
+  // can share one script file, so a setting that is off must say so.
+  const modsSettings = stored => Object.fromEntries(
+    FEATURES.filter(f => f.group === 'mods').map(f => [f.key, isEnabled(f, stored)]));
+
   globalThis.CEP_REGISTRY = Object.freeze({
-    SOURCES, AUDIENCES, SCRIPT_GROUPS, FEATURES, isEnabled, filesFor, pathsFor, enabledTool,
+    SOURCES, AUDIENCES, SCRIPT_GROUPS, FEATURES,
+    defaultOf, isEnabled, filesFor, pathsFor, scriptFor, enabledTool, modsSettings,
   });
 })();

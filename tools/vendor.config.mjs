@@ -7,9 +7,18 @@
 //            unused ships. Folder structure is kept.
 // patches    folder of .patch files applied in name order (paths relative to `source`)
 // transforms functions (text, path) => text run on every copied .js file after patching
+// generate   optional: { [repo-relative path]: () => file text } for files made
+//            from the upstream project (checked by --check like the copies)
 
 // Canvas-LMS-Mods reads its settings from chrome.storage.sync. We keep settings
 // on one machine, so every read and write goes to chrome.storage.local instead.
+import path from 'node:path';
+import { fileURLToPath } from 'node:url';
+import { readMods, modsRegistrySource } from './mods.mjs';
+
+const MODS = 'vendor/Canvas-LMS-Mods';
+const MODS_DIR = path.join(path.dirname(fileURLToPath(import.meta.url)), '..', MODS);
+
 const storageSyncToLocal = text => text.replace(/\bchrome\.storage\.sync\b/g, 'chrome.storage.local');
 
 export default [
@@ -27,13 +36,15 @@ export default [
   },
   {
     name: 'Canvas-LMS-Mods',
-    source: 'vendor/Canvas-LMS-Mods',
+    source: MODS,
     dest: 'canvas-expansion-pack-extension/vendor/canvas-lms-mods',
-    // Feature files are added here in milestone 4, from the feature registry.
-    files: [
-      'LICENSE',
-    ],
+    // Everything its manifest loads except files used only by [DEPRECATED]
+    // settings; worked out by tools/mods.mjs.
+    files: ['LICENSE', ...readMods(MODS_DIR).shipped],
     patches: 'patches/canvas-lms-mods',
     transforms: [storageSyncToLocal],
+    generate: {
+      'canvas-expansion-pack-extension/shared/mods-registry.js': () => modsRegistrySource(MODS_DIR),
+    },
   },
 ];

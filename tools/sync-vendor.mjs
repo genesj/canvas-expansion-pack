@@ -89,6 +89,18 @@ for (const pkg of packages) {
     console.log(`${pkg.name}: ${pkg.files.length} file(s) -> ${pkg.dest}`);
   }
   fs.rmSync(built, { recursive: true, force: true });
+
+  for (const [file, make] of Object.entries(pkg.generate || {})) {
+    const text = make();
+    const target = path.join(ROOT, file);
+    if (CHECK) {
+      if (!fs.existsSync(target) || fs.readFileSync(target, 'utf8') !== text) stale.push(file);
+    } else {
+      fs.mkdirSync(path.dirname(target), { recursive: true });
+      fs.writeFileSync(target, text);
+      console.log(`${pkg.name}: generated ${file}`);
+    }
+  }
 }
 
 if (CHECK) {

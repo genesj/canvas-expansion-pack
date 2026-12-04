@@ -16,7 +16,14 @@
 // Which files to inject, and how, comes from the feature registry: a
 // feature turned off in Settings is never injected. The Chrome service worker
 // loads the registry here; Firefox's background page lists it in the manifest.
-if (typeof CEP_REGISTRY === 'undefined') importScripts('shared/feature-registry.js');
+if (typeof CEP_REGISTRY === 'undefined') importScripts('shared/mods-registry.js', 'shared/feature-registry.js');
+
+// "https://lanecc.beta.instructure.com/*" matches host pattern "*.beta.instructure.com"
+function hostMatches(origin, pattern) {
+  if (pattern === '*') return true;
+  const host = new URL(origin.slice(0, -1)).host;
+  return pattern.startsWith('*.') ? host.endsWith(pattern.slice(1)) : host === pattern;
+}
 
 // One sync at a time, so two events can't both try to register the script.
 let queue = Promise.resolve();
@@ -28,21 +35,30 @@ async function doSync() {
   const hosts = origins.filter(o => o.startsWith('https://') && o.endsWith('/*')); // "https://canvas.example.edu/*"
   const { features: stored = {} } = await chrome.storage.local.get('features');
 
+  // Canvas LMS Mods' scripts read their own settings; keep them in step.
+  const mods = CEP_REGISTRY.modsSettings(stored);
+  const current = await chrome.storage.local.get(Object.keys(mods));
+  if (Object.keys(mods).some(k => current[k] !== mods[k])) await chrome.storage.local.set(mods);
+
+  // Registered in registry order (Gene's scripts, the bridge, then Canvas LMS
+  // Mods' groups in its manifest order), so shared helpers load first.
   const registered = new Set((await chrome.scripting.getRegisteredContentScripts()).map(s => s.id));
   for (const [key, group] of Object.entries(CEP_REGISTRY.SCRIPT_GROUPS)) {
-    const files = CEP_REGISTRY.filesFor(key, stored);
+    const want = CEP_REGISTRY.scriptFor(key, stored);
     // "https://canvas.example.edu/*"  ->  "https://canvas.example.edu/courses/*"
-    const paths = CEP_REGISTRY.pathsFor(key, stored);
-    const matches = hosts.flatMap(o => paths.map(p => o.slice(0, -1) + p));
+    const matches = want
+      ? hosts.filter(o => hostMatches(o, want.host)).flatMap(o => want.paths.map(p => o.slice(0, -1) + p))
+      : [];
 
-    if (!files.length || !matches.length) {
+    if (!matches.length) {
       if (registered.has(group.id)) await chrome.scripting.unregisterContentScripts({ ids: [group.id] });
       continue;
     }
 
     const script = {
       id: group.id,
-      js: files,
+      js: want.js,
+      css: want.css,
       matches,
       runAt: group.runAt,
       world: group.world,

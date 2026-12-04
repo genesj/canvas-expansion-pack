@@ -9,12 +9,35 @@
 <body>
   <header>
     <h1>Canvas Expansion Pack settings</h1>
-    <p>Choose which tools run on your Canvas sites. Changes are saved on this computer as you make them, and take effect when you reload your Canvas tabs.</p>
+    <p>Choose which tools run on your Canvas sites. Changes are saved on this computer as you make them, and take effect when you reload your Canvas tabs.
+      Many of these tools come from Canvas LMS Mods: <a href="https://code-with-ski.github.io/Canvas-LMS_Mods-Website/" target="_blank" rel="noopener">learn more about them on the Canvas LMS Mods website</a>.</p>
     <div id="site" class="site"></div>
     <p id="reload" class="notice" role="status" hidden>Saved. Reload any open Canvas tabs to see the change.</p>
   </header>
 
-  <main id="groups" aria-live="polite"></main>
+  <div class="toolbar" role="search">
+    <div class="toolbar-inner">
+      <label class="search">
+        <span class="visually-hidden">Search tools</span>
+        <input id="q" type="search" placeholder="Search tools" autocomplete="off">
+      </label>
+      <label>For <select id="f-audience"><option value="">Everyone</option></select></label>
+      <label>Show <select id="f-state">
+        <option value="">All</option>
+        <option value="on">Turned on</option>
+        <option value="off">Turned off</option>
+      </select></label>
+      <label>From <select id="f-source"><option value="">Any project</option></select></label>
+      <span class="toolbar-actions">
+        <button id="expand" type="button" class="link">Expand all</button>
+        <button id="collapse" type="button" class="link">Collapse all</button>
+      </span>
+      <span id="count" class="count" role="status"></span>
+    </div>
+  </div>
+
+  <main id="groups"></main>
+  <p id="empty" class="empty" hidden>No tools match. <button id="clear" type="button" class="link">Clear the search and filters</button></p>
 
   <footer>
     <p>
@@ -28,6 +51,7 @@
     </p>
   </footer>
 
+  <script src="../shared/mods-registry.js"></script>
   <script src="../shared/feature-registry.js"></script>
   <script src="../shared/site-status.js"></script>
   <script src="settings.js"></script>
