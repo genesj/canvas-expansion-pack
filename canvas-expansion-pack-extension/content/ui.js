@@ -128,7 +128,7 @@
         position: fixed;
         z-index: 10001;
         min-width: 240px;
-        max-width: calc(100vw - 32px); /* small screens: wrap the hints instead of running off the edge */
+        max-width: min(320px, calc(100vw - 32px)); /* long hints wrap, so the menu stays menu-sized */
         padding: 4px 0;
         background: #fff;
         border: 1px solid var(--cbt-border);
@@ -272,8 +272,8 @@
         return edge;
       }
 
-      // Just below the button, left edges lined up, kept inside the visible
-      // area using the menu's real width.
+      // Just below the button, kept inside the visible area using the
+      // menu's real width.
       // - The width is measured with the menu at the far left: a fixed
       //   element placed near the right edge shrinks to the space left, so
       //   measuring it where it would overflow gives a width that's too small.
@@ -288,7 +288,10 @@
         const m = menu.getBoundingClientRect();
         const dx = m.left;
         const dy = m.top - (r.bottom + 4);
-        const left = Math.max(8, Math.min(r.left, rightEdge() - m.width - 8));
+        // Left edges lined up if it fits; otherwise right edges lined up, the
+        // usual way a menu opens near the side of the screen.
+        const edge = rightEdge() - 8;
+        const left = Math.max(8, r.left + m.width <= edge ? r.left : Math.min(r.right - m.width, edge - m.width));
         menu.style.left = `${left - dx}px`;
         menu.style.top = `${r.bottom + 4 - dy}px`;
       }
