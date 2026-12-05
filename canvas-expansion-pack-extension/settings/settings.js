@@ -268,7 +268,7 @@
           const row = rows.get(feature.id);
           const on = switches.get(feature.id).checked;
           const match = (!f.audience || feature.audience === f.audience) &&
-            (!f.source || feature.source === f.source) &&
+            (!f.source || SOURCES[feature.source]?.author === f.source) &&
             (!f.state || (f.state === 'on') === on) &&
             f.q.every(word => row.text.includes(word));
           li.hidden = !match;
@@ -288,7 +288,13 @@
   function setupToolbar() {
     for (const a of AUDIENCES) $('f-audience').append(el('option', { value: a.id, textContent: a.title }));
     $('f-audience').options[0].textContent = 'Everyone, teachers and admins';
-    for (const [id, s] of Object.entries(SOURCES)) $('f-source').append(el('option', { value: id, textContent: s.project }));
+    // "From" is per developer: one option per author, naming their projects
+    // (e.g. Chris Powell: CanvAdminTools and CanvCleanup).
+    const byAuthor = new Map();
+    for (const s of Object.values(SOURCES)) byAuthor.set(s.author, [...(byAuthor.get(s.author) || []), s.project]);
+    for (const [author, projects] of byAuthor) {
+      $('f-source').append(el('option', { value: author, textContent: `${author} (${projects.join(', ')})` }));
+    }
     $('q').addEventListener('input', applyFilters);
     for (const id of ['f-audience', 'f-state', 'f-source']) $(id).addEventListener('change', applyFilters);
     $('clear').addEventListener('click', () => {
