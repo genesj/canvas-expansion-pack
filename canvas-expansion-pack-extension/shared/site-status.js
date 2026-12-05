@@ -31,12 +31,27 @@
     return sites[host];
   }
 
+  // Gives up after this long. A tab Chrome has frozen in the background
+  // (Memory Saver) can take the script but never finish its request.
+  const CHECK_TIMEOUT_MS = 10_000;
+
+  // The best tab on this host to ask from: the one in front, else the most
+  // recently used one that Chrome hasn't put to sleep.
+  async function tabFor(host) {
+    const tabs = (await chrome.tabs.query({ url: `https://${host}/*` })).filter(t => !t.discarded && !t.frozen);
+    return tabs.find(t => t.active) || tabs.sort((a, b) => (b.lastAccessed || 0) - (a.lastAccessed || 0))[0] || null;
+  }
+
   // Asks Canvas, from inside the given tab (so the user's own session is
   // used), which accounts the user can administer. One request.
   async function checkAdmin(tabId, host) {
     let result;
+    let timer;
     try {
-      [{ result }] = await chrome.scripting.executeScript({
+      const timeout = new Promise(resolve => {
+        timer = setTimeout(() => resolve([{ result: { ok: false, timedOut: true, error: 'no answer within 10 seconds' } }]), CHECK_TIMEOUT_MS);
+      });
+      [{ result }] = await Promise.race([timeout, chrome.scripting.executeScript({
         target: { tabId },
         world: 'MAIN',
         func: async () => {
@@ -51,10 +66,14 @@
             return { ok: true, admin: list.length > 0 };
           } catch (e) { return { ok: false, error: String(e && e.message || e) }; }
         },
-      });
+      })]);
     } catch (e) {
       result = { ok: false, error: String(e && e.message || e) };
+    } finally {
+      clearTimeout(timer);
     }
+    // No answer says nothing new about the user's rights: keep what we knew.
+    if (result && result.timedOut) return { admin: (await get(host)).admin, error: result.error };
     if (!result || !result.ok) {
       await update(host, { admin: null, checkedAt: Date.now() });
       return { admin: null, error: result && (result.error || `HTTP ${result.status}`) };
@@ -62,5 +81,5 @@
     return update(host, { admin: result.admin, checkedAt: Date.now() });
   }
 
-  globalThis.CEP_SITES = Object.freeze({ get, update, checkAdmin });
+  globalThis.CEP_SITES = Object.freeze({ get, update, tabFor, checkAdmin });
 })();

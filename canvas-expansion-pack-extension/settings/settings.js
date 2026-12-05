@@ -230,18 +230,18 @@
   async function recheckAdmin() {
     checking = true; checkNote = ''; render();
     try {
-      const tabs = await chrome.tabs.query({ url: `https://${host}/*` });
-      if (!tabs.length) {
+      const tab = await SITES.tabFor(host);
+      if (!tab) {
         checkNote = `Open ${host} in a tab and sign in, then try again.`;
       } else {
-        const result = await SITES.checkAdmin(tabs[0].id, host);
-        if (result.error) checkNote = `Canvas didn't answer (${result.error}). Make sure you're signed in, then try again.`;
+        const result = await SITES.checkAdmin(tab.id, host);
+        if (result.error) checkNote = `Canvas didn't answer (${result.error}). Click into your ${host} tab, make sure you're signed in, then try again.`;
       }
     } catch (e) {
       checkNote = `Couldn't check: ${e.message}`;
     }
     checking = false;
-    site = await SITES.get(host);
+    site = await SITES.get(host).catch(() => site);
     render();
   }
 
