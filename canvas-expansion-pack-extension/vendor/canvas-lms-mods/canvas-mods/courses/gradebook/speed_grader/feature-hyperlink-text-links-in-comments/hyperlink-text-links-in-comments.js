@@ -63,27 +63,47 @@
     }
   }
 
+  // Rebuilds the comment from its text with DOM nodes, so only web
+  // addresses become links and anything else (including markup a commenter
+  // typed) stays plain text, as Canvas shows it.
   function updateLinksInComment(comment) {
-    let commentText = comment.innerText;
-    commentText = commentText.replaceAll("\n", "<br>");
-    let splitCommentText = commentText.split(" ");
-    splitCommentText.forEach((element, index, array) => {
-      if (element.startsWith("https://") || element.startsWith("http://")) {
-        if (
-          element.endsWith(".") ||
-          element.endsWith(",") ||
-          element.endsWith(";") ||
-          element.endsWith(")")
-        ) {
-          let linkText = element.substring(0, element.length - 1);
-          let endCharacter = element.substring(element.length - 1);
-          array.splice(index, 1, `<a href='${linkText}' target='_blank'>${linkText}</a>${endCharacter}`);
-        } else {
-          array.splice(index, 1, `<a href='${element}' target='_blank'>${element}</a>`);
-        }
+    const commentText = comment.innerText;
+    const parts = [];
+    commentText.split("\n").forEach((line, lineIndex) => {
+      if (lineIndex > 0) {
+        parts.push(document.createElement("br"));
       }
+      line.split(" ").forEach((element, index) => {
+        if (index > 0) {
+          parts.push(" ");
+        }
+        if (element.startsWith("https://") || element.startsWith("http://")) {
+          let linkText = element;
+          let endCharacter = "";
+          if (
+            element.endsWith(".") ||
+            element.endsWith(",") ||
+            element.endsWith(";") ||
+            element.endsWith(")")
+          ) {
+            linkText = element.substring(0, element.length - 1);
+            endCharacter = element.substring(element.length - 1);
+          }
+          const link = document.createElement("a");
+          link.href = linkText;
+          link.target = "_blank";
+          link.rel = "noopener noreferrer";
+          link.textContent = linkText;
+          parts.push(link);
+          if (endCharacter) {
+            parts.push(endCharacter);
+          }
+        } else if (element) {
+          parts.push(element);
+        }
+      });
     });
-    comment.innerHTML = splitCommentText.join(" ");
+    comment.replaceChildren(...parts);
     if (commentText.length > 0) {
       comment.classList.add("ski-links-converted");
     }

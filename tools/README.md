@@ -56,6 +56,12 @@ npm install
 npm run dev:firefox
 ```
 
-This opens Firefox with the extension loaded, at the LaneCC beta site, and reloads the extension each time a file changes. It uses its own Firefox profile in `.dev-profiles/firefox`, so your Canvas sign-in and the "turned on for this site" permission are kept between runs. Your normal Firefox profile is not touched.
+This opens Firefox with the extension loaded and reloads the extension each time a file changes. It uses its own Firefox profile in `.dev-profiles/firefox`, so your Canvas sign-in and the "turned on for this site" permission are kept between runs. Your normal Firefox profile is not touched.
+
+To open your Canvas site (for example your beta site) on start, set `CANVAS_DEV_URL`, or put the address on the first line of `.dev-profiles/start-url.txt` (not committed):
+
+```bash
+echo "https://school.beta.instructure.com/" > .dev-profiles/start-url.txt
+```
 
 `npm run dev:chrome` does the same in Chrome. `npm run lint` runs Mozilla's add-on checks, the same ones the Firefox store runs.

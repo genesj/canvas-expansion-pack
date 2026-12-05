@@ -18,7 +18,7 @@
 // loads the registry here; Firefox's background page lists it in the manifest.
 if (typeof CEP_REGISTRY === 'undefined') importScripts('shared/mods-registry.js', 'shared/feature-registry.js');
 
-// "https://lanecc.beta.instructure.com/*" matches host pattern "*.beta.instructure.com"
+// "https://school.beta.instructure.com/*" matches host pattern "*.beta.instructure.com"
 function hostMatches(origin, pattern) {
   if (pattern === '*') return true;
   const host = new URL(origin.slice(0, -1)).host;
