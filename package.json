@@ -8,7 +8,8 @@
     "check": "node tools/sync-vendor.mjs --check && web-ext lint",
     "lint": "web-ext lint",
     "dev:firefox": "mkdir -p .dev-profiles && web-ext run --target firefox-desktop",
-    "dev:chrome": "mkdir -p .dev-profiles/chrome && web-ext run --target chromium --chromium-profile .dev-profiles/chrome"
+    "dev:chrome": "mkdir -p .dev-profiles/chrome && web-ext run --target chromium --chromium-profile .dev-profiles/chrome",
+    "build": "node tools/sync-vendor.mjs --check && web-ext build --overwrite-dest"
   },
   "devDependencies": {
     "web-ext": "^10.9.0"

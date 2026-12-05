@@ -7,6 +7,11 @@ Install via the [Chrome](https://chromewebstore.google.com/detail/canvas-expansi
 # Turning it on
 After installing the extension, navigate to your Canvas instance and click the extension icon. Click the "Turn on and reload" button if it isn't already active. This should only have to be done once.
 
+# Choosing which tools run
+Click the extension icon, then **Manage tools and settings**. The Settings page lists every tool, grouped by who it's for (Everyone, Teachers and designers, Admins) and then by the Canvas page it changes. Each tool can be turned on or off, and there's a search box and filters. Changes are saved on this computer and take effect when you reload your Canvas tabs.
+
+Most tools are on by default. Tools marked **Experimental** start off. Tools marked **Deprecated** start off because a Canvas update broke them; each one says why. The Admins group is greyed out unless you have admin rights on your Canvas site (checked once when you turn the site on, and again whenever you click **Re-check my permissions**).
+
 # Features
 ## Batch Editing
 ### Assignments and Modules
@@ -46,8 +51,29 @@ There are new reports added to Canvas by this extension. They mostly collate dat
 - Submission Log
   - Similar in functionality to Moodle's logs. Course activity and submissions are shown here. Some of this info is mirrored elsewhere in Canvas; this is an alternate way of accessing it.
   
+## Course Files
+### Clean up course files
+On the course Files page, a green "Clean up files" button opens a list of every file in the course, grouped by folder. It flags likely duplicates and files that are still linked from your syllabus, pages, assignments, discussions, announcements, Classic Quizzes and modules, and lets you delete the files you select. Deleted files can be restored from the course's Restore Deleted Items page (add `/undelete` to the course address). New Quizzes, question banks, rubrics, calendar events and external tools aren't checked, so review anything you're unsure about before deleting it. From [CanvCleanup](https://techconsigliere.github.io/CanvCleanup/) by Chris Powell.
+## Admin Tools
+On an account or sub-account's Courses page, a green "Admin Tools ▾" button has two tools from [CanvAdminTools](https://techconsigliere.github.io/CanvAdminTools/) by Chris Powell:
+- Cross-list sections
+    - Moves sections from up to nine courses into one primary course, with a plain-language preview, an audit record you can copy, and Undo.
+- Add or remove one enrollment
+    - Puts one person on one section in one role, or takes them off, including in concluded courses, using a two-line SIS import. Needs the Import SIS Data permission, and the enrollment becomes SIS-managed.
+## Canvas LMS Mods
+About 60 smaller improvements from [Canvas LMS Mods](https://code-with-ski.github.io/Canvas-LMS_Mods-Website/) by James Sekcienski, across the dashboard, All Courses list, course pages (People, Groups, Assignments, Rubrics, SpeedGrader, Statistics reports) and admin pages (course search, user pages, sub-accounts, terms, SIS imports). Each one is listed, with a description and where it appears, on the Settings page. The Canvas LMS Mods website has screenshots of most of them.
+
 # Notes on Fragility
 Item Bank Sharing, Submission Log, and Bulk Fudge Points all rely on undocumented parts of the Canvas API and are subject to break upon any update that modifies the API. Generating question banks from quizzes signs into the quiz editor through a hidden browser frame. 
 
+Canvas LMS Mods tools work by adding to Canvas's own pages, so a Canvas redesign of a page can stop one from appearing. When that happens the tool is marked Deprecated in Settings and turned off by default.
+
 # Privacy Policy
-There is no way for this tool to store or send user data anywhere other than your Canvas instance.
+There is no way for this tool to store or send user data anywhere other than your Canvas instance. Your on/off choices and whether you have admin rights on a site are saved only in your browser on this computer.
+
+# Credits
+Canvas Expansion Pack is by Gene Smith-James. It includes, with thanks, tools from:
+- [CanvAdminTools](https://github.com/techconsigliere/CanvAdminTools) and [CanvCleanup](https://github.com/techconsigliere/CanvCleanup) by Chris Powell (MIT license)
+- [Canvas LMS Mods](https://github.com/Code-with-Ski/Canvas-LMS-Mods) by James Sekcienski (MIT license)
+
+Their code is included with small changes, listed in [patches/README.md](patches/README.md). Licenses are in [THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md). The admin tools, Settings page and Canvas LMS Mods integration were added by [mandersj](https://github.com/mandersj).

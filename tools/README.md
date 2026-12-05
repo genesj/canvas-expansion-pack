@@ -2,13 +2,14 @@
 
 None of this is needed to **release** the extension. The `canvas-expansion-pack-extension/` folder always holds finished files, so releasing is still "zip that folder, upload it".
 
-These tools are for **developing** and for **taking in updates** from the two upstream projects we borrow from.
+These tools are for **developing** and for **taking in updates** from the three upstream projects we borrow from. What each of our patches changes, and why, is in [patches/README.md](../patches/README.md).
 
 ## Where the borrowed code lives
 
 | Folder | What it is |
 |---|---|
 | `vendor/CanvAdminTools/` | Full copy of [techconsigliere/CanvAdminTools](https://github.com/techconsigliere/CanvAdminTools) (Chris Powell, MIT). Never edit by hand. |
+| `vendor/CanvCleanup/` | Full copy of [techconsigliere/CanvCleanup](https://github.com/techconsigliere/CanvCleanup) (Chris Powell, MIT). Never edit by hand. |
 | `vendor/Canvas-LMS-Mods/` | Full copy of [Code-with-Ski/Canvas-LMS-Mods](https://github.com/Code-with-Ski/Canvas-LMS-Mods) (James Sekcienski, MIT). Never edit by hand. |
 | `patches/<project>/` | Our small changes to their files, as `.patch` files applied in name order. |
 | `tools/vendor.config.mjs` | Which of their files we ship, and how they're changed on the way in. |
@@ -28,6 +29,7 @@ node tools/sync-vendor.mjs
 
 ```bash
 git subtree pull --prefix=vendor/CanvAdminTools https://github.com/techconsigliere/CanvAdminTools.git main --squash
+git subtree pull --prefix=vendor/CanvCleanup https://github.com/techconsigliere/CanvCleanup.git main --squash
 git subtree pull --prefix=vendor/Canvas-LMS-Mods https://github.com/Code-with-Ski/Canvas-LMS-Mods.git main --squash
 node tools/sync-vendor.mjs
 ```
