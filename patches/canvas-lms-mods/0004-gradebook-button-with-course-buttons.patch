@@ -1,6 +1,6 @@
 --- a/canvas-mods/accounts/home-courses-search/feature-enhance-search-results/enhance-search-results-courses.js
 +++ b/canvas-mods/accounts/home-courses-search/feature-enhance-search-results/enhance-search-results-courses.js
-@@ -295,6 +295,104 @@
+@@ -295,6 +295,108 @@
      }
    }
  
@@ -54,14 +54,16 @@
 +    if (after) after.after(wrap);
 +    else actionsTd.prepend(wrap);
 +
-+    // Like Canvas's tips: above the button and centred on it, moved sideways
-+    // to stay inside the window (the arrow still points at the button).
++    // Like Canvas's tips ("top end"): above the button, its right edge lined
++    // up with the button's, the arrow under the button's centre. Kept inside
++    // the page (not under the scrollbar).
 +    const show = () => {
 +      tip.classList.add("is-open");
 +      const box = link.getBoundingClientRect();
 +      const width = tip.offsetWidth;
 +      const centre = box.left + box.width / 2;
-+      const left = Math.max(8, Math.min(centre - width / 2, window.innerWidth - width - 8));
++      const pageWidth = document.documentElement.clientWidth || window.innerWidth;
++      const left = Math.max(8, Math.min(box.right - width, pageWidth - width - 8));
 +      tip.style.left = `${left}px`;
 +      tip.style.top = `${box.top - tip.offsetHeight - 10}px`;
 +      tip.style.setProperty("--ski-arrow-x", `${centre - left}px`);
@@ -84,16 +86,18 @@
 +      .ski-grades-tip {
 +        display: none; position: fixed; z-index: 10000;
 +        background: #2D3B45; color: #fff; padding: 0.5rem 0.75rem;
++        border: 1px solid #8B969E;
 +        border-radius: 0.25rem; font-size: 0.875rem; line-height: 1.3;
 +        white-space: nowrap; pointer-events: none;
 +        box-shadow: 0 2px 6px rgba(0, 0, 0, 0.2);
 +      }
 +      .ski-grades-tip.is-open { display: block; }
-+      .ski-grades-tip::after {
++      .ski-grades-tip::before, .ski-grades-tip::after {
 +        content: ""; position: absolute; top: 100%; left: var(--ski-arrow-x, 50%);
-+        transform: translateX(-50%);
-+        border: 7px solid transparent; border-top-color: #2D3B45;
++        transform: translateX(-50%); border: solid transparent;
 +      }
++      .ski-grades-tip::before { border-width: 8px; border-top-color: #8B969E; }
++      .ski-grades-tip::after { border-width: 7px; border-top-color: #2D3B45; }
 +    `;
 +    document.head.appendChild(style);
 +    // Scrolling the page or a list moves the button away from its tip.
@@ -105,7 +109,7 @@
    async function updateRow(
      row,
      course,
-@@ -349,21 +447,12 @@
+@@ -349,21 +451,12 @@
        }
      }
      if (addViewGradesButton) {
