@@ -64,6 +64,9 @@ export const FEATURES = {
   coursePeopleSectionFilter: {
     deprecated: "Canvas's new People page replaced the role dropdown this feature adds its section filter next to. Sorting by the Section column still works.",
   },
+  accountProfileGradesButton: {
+    deprecated: "Canvas's new Profile page no longer has the right-hand column this feature adds its button to. A user's account page still has a \"View Current Grades\" link (see \"Add link to user's grades in active courses\").",
+  },
   courseGlobalSimpleSearchPosition: { optionLabel: 'Position in the course menu' },
   adminUsersEnrollmentsDefaultHeight: { optionLabel: 'Default height (px)' },
   adminUsersAccountsDefaultHeight: { optionLabel: 'Default height (px)' },

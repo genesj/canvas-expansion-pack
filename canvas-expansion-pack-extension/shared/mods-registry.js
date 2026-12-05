@@ -547,6 +547,7 @@
         "audience": "everyone",
         "area": "Profile",
         "seeAt": "/profile",
+        "deprecated": "Canvas's new Profile page no longer has the right-hand column this feature adds its button to. A user's account page still has a \"View Current Grades\" link (see \"Add link to user's grades in active courses\").",
         "files": [
           "vendor/canvas-lms-mods/canvas-mods/profile/feature-view-grades/profile-view-grades.js"
         ]
