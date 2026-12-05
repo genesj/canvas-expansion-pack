@@ -35,6 +35,17 @@ export default [
     transforms: [],
   },
   {
+    name: 'CanvCleanup',
+    source: 'vendor/CanvCleanup',
+    dest: 'canvas-expansion-pack-extension/vendor/canvcleanup',
+    files: [
+      'LICENSE',
+      'teacher/filecleanup_src.js',
+    ],
+    patches: 'patches/canvcleanup',
+    transforms: [],
+  },
+  {
     name: 'Canvas-LMS-Mods',
     source: MODS,
     dest: 'canvas-expansion-pack-extension/vendor/canvas-lms-mods',

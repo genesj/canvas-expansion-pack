@@ -52,6 +52,13 @@
       url: 'https://techconsigliere.github.io/CanvAdminTools/',
       license: 'MIT',
     },
+    canvcleanup: {
+      author: 'Chris Powell',
+      project: 'CanvCleanup',
+      tag: 'CanvCleanup',
+      url: 'https://techconsigliere.github.io/CanvCleanup/',
+      license: 'MIT',
+    },
     ski: {
       author: 'James Sekcienski',
       project: 'Canvas LMS Mods',
@@ -89,6 +96,7 @@
         'content/features/fudge-points.js',
         'content/features/module-breadcrumbs.js',
         'content/features/advanced-reports.js',
+        'content/features/file-cleanup.js',
         'content/admin-tools-menu.js',
         'content/features/admin-crosslist.js',
         'content/features/admin-enroll.js',
@@ -96,12 +104,13 @@
       ],
     },
     // The extension-side helper (content/bridge.js): runs on account pages
-    // of an enabled site, whatever is turned on. See that file.
+    // and course Files pages of an enabled site, whatever is turned on, so
+    // the tools launched there can be opened. See that file.
     bridge: {
       id: 'cep-bridge',
       world: 'ISOLATED',
       runAt: 'document_idle',
-      paths: ['accounts/*'],
+      paths: ['accounts/*', 'courses/*/files*'],
       always: true,
       base: ['content/bridge.js'],
       order: ['content/bridge.js'],
@@ -209,6 +218,19 @@
       files: ['content/features/admin-enroll.js'],
       needs: ['content/admin-tools-menu.js'],
       tool: { name: 'enroll', file: 'vendor/canvadmintools/src/enroll.js' },
+    },
+    {
+      id: 'course-file-cleanup',
+      title: 'Clean up course files',
+      description: 'A green "Clean up files" button on the course Files page. Lists every file by folder, flags likely duplicates and files still linked from your content, and lets you delete the ones you select. Deleted files can be restored from the course\'s Restore Deleted Items page (/undelete). It doesn\'t check New Quizzes, question banks, rubrics, calendar events or external tools, so review a file before deleting it if you\'re unsure.',
+      audience: 'teachers',
+      area: 'Course: Files',
+      source: 'canvcleanup',
+      seeAt: '/courses/:course/files',
+      group: 'page',
+      files: ['content/features/file-cleanup.js'],
+      needs: [],
+      tool: { name: 'file-cleanup', file: 'vendor/canvcleanup/teacher/filecleanup_src.js' },
     },
   ];
 

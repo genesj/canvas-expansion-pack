@@ -128,7 +128,7 @@ code { font: 13px/1.4 Menlo, Consolas, monospace; background: var(--bg); padding
   white-space: nowrap; cursor: pointer;
 }
 .tag-gene { border-color: #9AD1B4; color: #0B6B3D; }
-.tag-techconsigliere { border-color: #A9CBE8; color: #0A5A8A; }
+.tag-techconsigliere, .tag-canvcleanup { border-color: #A9CBE8; color: #0A5A8A; }
 .tag-ski { border-color: #D6C2E6; color: #6A3F8C; }
 .credit:hover .tag, .credit.pinned .tag { background: var(--ink); border-color: var(--ink); color: #fff; }
 .bubble {

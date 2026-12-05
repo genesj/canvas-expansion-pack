@@ -3,13 +3,14 @@
  *
  * Gene's feature scripts run in the page's own context (world MAIN), where
  * extension APIs aren't available. This small script runs alongside them in
- * the extension's isolated context on account pages of an enabled site, and:
+ * the extension's isolated context on account pages and course Files pages
+ * of an enabled site, and:
  *
  *   1. Notes, on this computer only, when an account page opens: proof of
  *      admin rights, so Settings can unlock the Admins group. No network
  *      requests; storage is written only when something actually changed.
- *   2. Passes "open this admin tool" requests from the page to background.js,
- *      which injects the tool. The page asks with
+ *   2. Passes "open this tool" requests (the Admin Tools, Clean up files)
+ *      from the page to background.js, which injects the tool. The page asks with
  *        document.dispatchEvent(new CustomEvent('cep:run-admin-tool', { detail: 'crosslist' }))
  *      background.js only accepts tool names from the feature registry, and
  *      only if that feature is turned on.
