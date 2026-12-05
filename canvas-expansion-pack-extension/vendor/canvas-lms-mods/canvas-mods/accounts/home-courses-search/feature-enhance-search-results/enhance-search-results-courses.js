@@ -300,7 +300,7 @@
   /*
     Canvas Expansion Pack: a Gradebook button beside the course's Statistics
     button, copied from it so it looks the same, with a hover/focus tip like
-    Canvas's ("Gradebook for <course name>"). The copy drops the attributes
+    Canvas's ("Gradebook for <course name>"): above the button, kept on screen. The copy drops the attributes
     that tie it to Canvas's own tooltip.
   */
   function addGradebookButton(actionsTd, course) {
@@ -346,6 +346,25 @@
     const after = stats ? stats.closest("span[data-position]") || stats : null;
     if (after) after.after(wrap);
     else actionsTd.prepend(wrap);
+
+    // Like Canvas's tips: above the button and centred on it, moved sideways
+    // to stay inside the window (the arrow still points at the button).
+    const show = () => {
+      tip.classList.add("is-open");
+      const box = link.getBoundingClientRect();
+      const width = tip.offsetWidth;
+      const centre = box.left + box.width / 2;
+      const left = Math.max(8, Math.min(centre - width / 2, window.innerWidth - width - 8));
+      tip.style.left = `${left}px`;
+      tip.style.top = `${box.top - tip.offsetHeight - 10}px`;
+      tip.style.setProperty("--ski-arrow-x", `${centre - left}px`);
+    };
+    const hide = () => tip.classList.remove("is-open");
+    wrap.addEventListener("mouseenter", show);
+    wrap.addEventListener("mouseleave", () => { if (!wrap.contains(document.activeElement)) hide(); });
+    wrap.addEventListener("focusin", show);
+    wrap.addEventListener("focusout", hide);
+    wrap.addEventListener("keydown", e => { if (e.key === "Escape") hide(); });
   }
 
   function addGradebookTipStyles() {
@@ -356,20 +375,24 @@
       .ski-grades-tip-wrap { position: relative; display: inline-block; }
       .ski-grades-tip-wrap .icon-gradebook { font-size: 1rem; line-height: 1; }
       .ski-grades-tip {
-        display: none; position: absolute; z-index: 10000;
-        top: calc(100% + 8px); left: 50%; transform: translateX(-50%);
-        background: #273540; color: #fff; padding: 0.25rem 0.5rem;
+        display: none; position: fixed; z-index: 10000;
+        background: #2D3B45; color: #fff; padding: 0.5rem 0.75rem;
         border-radius: 0.25rem; font-size: 0.875rem; line-height: 1.3;
         white-space: nowrap; pointer-events: none;
+        box-shadow: 0 2px 6px rgba(0, 0, 0, 0.2);
       }
-      .ski-grades-tip::before {
-        content: ""; position: absolute; bottom: 100%; left: 50%; transform: translateX(-50%);
-        border: 6px solid transparent; border-bottom-color: #273540;
+      .ski-grades-tip.is-open { display: block; }
+      .ski-grades-tip::after {
+        content: ""; position: absolute; top: 100%; left: var(--ski-arrow-x, 50%);
+        transform: translateX(-50%);
+        border: 7px solid transparent; border-top-color: #2D3B45;
       }
-      .ski-grades-tip-wrap:hover .ski-grades-tip,
-      .ski-grades-tip-wrap:focus-within .ski-grades-tip { display: block; }
     `;
     document.head.appendChild(style);
+    // Scrolling the page or a list moves the button away from its tip.
+    window.addEventListener("scroll", () => {
+      for (const tip of document.querySelectorAll(".ski-grades-tip.is-open")) tip.classList.remove("is-open");
+    }, { passive: true, capture: true });
   }
 
   async function updateRow(
