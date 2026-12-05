@@ -78,10 +78,12 @@ code { font: 13px/1.4 Menlo, Consolas, monospace; background: var(--bg); padding
 
 .group-switch-label { display: inline-flex; align-items: center; gap: 6px; font-size: 13px; color: var(--muted); cursor: pointer; }
 
-/* Tools as tiles: as many columns as fit. */
+/* Tools as tiles: as many columns as fit (3 at full width). auto-fit drops
+   empty columns, so 1 tile fills the row and 2 tiles share it, including
+   when a search hides the others (hidden tiles take no space). */
 .features {
   list-style: none; margin: 0; padding: 0;
-  display: grid; grid-template-columns: repeat(auto-fill, minmax(320px, 1fr)); gap: 10px;
+  display: grid; grid-template-columns: repeat(auto-fit, minmax(320px, 1fr)); gap: 10px;
 }
 .feature {
   display: flex; gap: 10px; padding: 10px 12px;
@@ -97,7 +99,7 @@ code { font: 13px/1.4 Menlo, Consolas, monospace; background: var(--bg); padding
 .feature-title { flex: 1 1 0; min-width: 0; overflow-wrap: anywhere; }
 .feature-head .badge, .feature-head .credit { flex: none; }
 .feature-title { font-weight: 700; cursor: pointer; line-height: 1.35; }
-.feature-desc { margin: 4px 0 2px; font-size: 14px; }
+.feature-desc { margin: 4px 0 2px; font-size: 14px; max-width: 75ch; } /* readable lines in a wide tile */
 .feature-desc.clamped {
   display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 3; line-clamp: 3; overflow: hidden;
 }
