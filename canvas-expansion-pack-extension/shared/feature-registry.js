@@ -23,7 +23,9 @@
  *                Settings as an example address. :course and :account are
  *                shown as placeholders for the user to fill in
  *   experimental true = off by default and labelled Experimental
- *   default      on/off before the user chooses (default: !experimental)
+ *   deprecated   why it no longer works with current Canvas (off by default)
+ *   default      on/off before the user chooses (default: on, unless
+ *                experimental or deprecated)
  *   group        key into SCRIPT_GROUPS (how its files are injected)
  *   paths        where on the site its files are injected (default: the
  *                group's paths), e.g. ['courses/*']
@@ -232,7 +234,7 @@
   }
 
   const defaultOf = feature =>
-    typeof feature.default === 'boolean' ? feature.default : !feature.experimental;
+    typeof feature.default === 'boolean' ? feature.default : !(feature.experimental || feature.deprecated);
   const isEnabled = (feature, stored = {}) =>
     typeof stored[feature.id] === 'boolean' ? stored[feature.id] : defaultOf(feature);
 

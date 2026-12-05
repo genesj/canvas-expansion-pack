@@ -104,6 +104,8 @@ code { font: 13px/1.4 Menlo, Consolas, monospace; background: var(--bg); padding
 .option { display: flex; align-items: center; gap: 8px; margin-top: 6px; font-size: 13px; }
 .option input { width: 6em; padding: 2px 6px; }
 .option input:disabled { color: var(--muted); background: var(--bg); }
+.badge-deprecated { background: var(--muted) !important; }
+.feature-note { margin: 4px 0 0; font-size: 13px; color: var(--amber); }
 .badge {
   display: inline-block; padding: 0 6px; border-radius: 10px;
   font-size: 12px; font-weight: 700; color: #fff; background: var(--amber);

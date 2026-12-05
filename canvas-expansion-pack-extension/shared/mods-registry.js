@@ -1285,6 +1285,7 @@
         "audience": "teachers",
         "area": "Rubrics",
         "seeAt": "/accounts/:account/rubrics",
+        "deprecated": "Canvas's new Rubrics page has its own search and no longer has the list this feature adds a search box to.",
         "files": [
           "vendor/canvas-lms-mods/canvas-mods/shared-locations/rubrics/feature-search-rubrics/search-rubrics.js"
         ]

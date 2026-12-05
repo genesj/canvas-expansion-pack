@@ -167,7 +167,9 @@
         el('div', { className: 'feature-head' },
           el('label', { htmlFor: id, className: 'feature-title', textContent: f.title }),
           f.experimental ? el('span', { className: 'badge', textContent: 'Experimental' }) : null,
+          f.deprecated ? el('span', { className: 'badge badge-deprecated', textContent: 'Deprecated' }) : null,
           creditTag(f)),
+        f.deprecated ? el('p', { className: 'feature-note', textContent: `No longer works: ${f.deprecated}` }) : null,
         description(f, descId),
         f.seeAt ? el('p', { className: 'feature-meta' }, 'Example: ', exampleUrl(f.seeAt)) : null,
         ...options.map(o => o.node)));

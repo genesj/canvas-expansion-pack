@@ -44,6 +44,8 @@ export const ALWAYS_LOAD = ['canvas-mods/shared-locations/global/feature-logging
 //   title, description   replace the generated text
 //   default              our default (otherwise: on, unless experimental)
 //   experimental         off by default and labelled Experimental
+//   deprecated           why it no longer works with current Canvas: off by
+//                        default, labelled Deprecated, reason shown in Settings
 //   optionLabel          label for a number setting attached to a feature
 //   attachTo             for a number setting: the setting it belongs with
 //                        (default: the checkbox just before it)
@@ -52,6 +54,9 @@ export const FEATURES = {
     title: 'Detailed logging (troubleshooting)',
     description: 'Writes extra details about the Canvas LMS Mods features to the browser console. Only useful when reporting a problem.',
     default: false,
+  },
+  rubricsSearch: {
+    deprecated: "Canvas's new Rubrics page has its own search and no longer has the list this feature adds a search box to.",
   },
   courseGlobalSimpleSearchPosition: { optionLabel: 'Position in the course menu' },
   adminUsersEnrollmentsDefaultHeight: { optionLabel: 'Default height (px)' },

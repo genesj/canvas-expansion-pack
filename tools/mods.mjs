@@ -163,6 +163,7 @@ export function readMods(root) {
       seeAt: o.seeAt !== undefined ? o.seeAt : seeAt,
       ...(o.default !== undefined ? { default: o.default } : {}),
       ...(o.experimental ? { experimental: true } : {}),
+      ...(o.deprecated ? { deprecated: o.deprecated } : {}),
       files: [...files, ...css].map(f => DEST + f),
       options: [],
     });
