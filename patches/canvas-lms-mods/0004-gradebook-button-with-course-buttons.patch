@@ -1,0 +1,115 @@
+--- a/canvas-mods/accounts/home-courses-search/feature-enhance-search-results/enhance-search-results-courses.js
++++ b/canvas-mods/accounts/home-courses-search/feature-enhance-search-results/enhance-search-results-courses.js
+@@ -292,9 +292,84 @@
+         }
+       });
+       tableObserver.observe(searchTable, { childList: true, subtree: true });
++    }
++  }
++
++  /*
++    Canvas Expansion Pack: a Gradebook button beside the course's Statistics
++    button, copied from it so it looks the same, with a hover/focus tip like
++    Canvas's ("Gradebook for <course name>"). The copy drops the attributes
++    that tie it to Canvas's own tooltip.
++  */
++  function addGradebookButton(actionsTd, course) {
++    addGradebookTipStyles();
++    const name = course["name"] || "course";
++    const tipId = `ski-grades-tip-${course["id"]}`;
++    const stats = actionsTd.querySelector("a[href$='/statistics']");
++    let link;
++    if (stats) {
++      link = stats.cloneNode(true);
++      for (const attr of ["aria-describedby", "data-popover-trigger", "data-position-target"]) {
++        link.removeAttribute(attr);
++      }
++      const svg = link.querySelector("svg");
++      if (svg) {
++        const icon = document.createElement("i");
++        icon.className = "icon-line icon-gradebook";
++        icon.setAttribute("aria-hidden", "true");
++        svg.replaceWith(icon);
++      }
++      const label = link.querySelector("[class*='screenReaderContent']");
++      if (label) label.textContent = `Gradebook for ${name}`;
++    } else {
++      link = document.createElement("a");
++      link.className = "Button Button--icon-action";
++      link.innerHTML = '<i class="icon-line icon-gradebook" aria-hidden="true"></i>';
++      link.setAttribute("aria-label", `Gradebook for ${name}`);
+     }
++    link.href = `/courses/${course["id"]}/gradebook`;
++    link.target = "_blank";
++    link.classList.add("ski-course-view-grades");
++    link.setAttribute("aria-describedby", tipId);
++
++    const tip = document.createElement("span");
++    tip.id = tipId;
++    tip.className = "ski-grades-tip";
++    tip.setAttribute("role", "tooltip");
++    tip.textContent = `Gradebook for ${name}`;
++
++    const wrap = document.createElement("span");
++    wrap.className = "ski-grades-tip-wrap";
++    wrap.append(link, tip);
++    const after = stats ? stats.closest("span[data-position]") || stats : null;
++    if (after) after.after(wrap);
++    else actionsTd.prepend(wrap);
+   }
+ 
++  function addGradebookTipStyles() {
++    if (document.getElementById("ski-grades-tip-styles")) return;
++    const style = document.createElement("style");
++    style.id = "ski-grades-tip-styles";
++    style.textContent = `
++      .ski-grades-tip-wrap { position: relative; display: inline-block; }
++      .ski-grades-tip-wrap .icon-gradebook { font-size: 1rem; line-height: 1; }
++      .ski-grades-tip {
++        display: none; position: absolute; z-index: 10000;
++        top: calc(100% + 8px); left: 50%; transform: translateX(-50%);
++        background: #273540; color: #fff; padding: 0.25rem 0.5rem;
++        border-radius: 0.25rem; font-size: 0.875rem; line-height: 1.3;
++        white-space: nowrap; pointer-events: none;
++      }
++      .ski-grades-tip::before {
++        content: ""; position: absolute; bottom: 100%; left: 50%; transform: translateX(-50%);
++        border: 6px solid transparent; border-bottom-color: #273540;
++      }
++      .ski-grades-tip-wrap:hover .ski-grades-tip,
++      .ski-grades-tip-wrap:focus-within .ski-grades-tip { display: block; }
++    `;
++    document.head.appendChild(style);
++  }
++
+   async function updateRow(
+     row,
+     course,
+@@ -349,21 +424,12 @@
+       }
+     }
+     if (addViewGradesButton) {
+-      const gradeLink = row.querySelector("td a.ski-course-view-grades");
+-      if (!gradeLink) {
+-        const numOfStudentsTd = row.querySelector("td:nth-last-child(2)");
+-        numOfStudentsTd.style.textAlign = "center";
+-        if (
+-          numOfStudentsTd &&
+-          !numOfStudentsTd.querySelector("a.ski-course-view-grades")
+-        ) {
+-          numOfStudentsTd.innerHTML += `
+-            <br><br>
+-            <a href='/courses/${course["id"]}/gradebook' target='_blank' title='View course gradebook' class='ski-course-view-grades Button' style="background: white; margin: 0px; padding: 0.4rem; border-radius: 0.25rem; border-width: 0px; width: auto; cursor: pointer;">
+-              <i class="icon-line icon-gradebook" aria-hidden="true"></i>
+-            </a>
+-          `;
+-        }
++      // Canvas Expansion Pack: the gradebook button goes with Canvas's own
++      // course buttons (Add Users, Statistics, Settings) instead of under
++      // the student count, and gets the same kind of hover tip.
++      const actionsTd = row.querySelector("td:last-child");
++      if (actionsTd && !actionsTd.querySelector("a.ski-course-view-grades")) {
++        addGradebookButton(actionsTd, course);
+       }
+     }
+     if (addSubaccountLink) {
