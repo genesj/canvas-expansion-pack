@@ -182,7 +182,7 @@
     {
       id: 'advanced-reports',
       title: 'Advanced Reports',
-      description: 'A green "Advanced Reports" menu on the Modules page with Class Progress (completion for the whole class on one grid) and Submission Log (every submission, grade and visit for one student).',
+      description: 'A green "Advanced Reports" menu on the Modules page with Class Progress (completion for the whole class on one grid) and Submission Log (every submission, grade and visit for one student). For class-wide tables to download, see Course reports on the Course Statistics page.',
       audience: 'teachers',
       area: 'Course: Reports',
       source: 'gene',
