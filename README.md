@@ -76,4 +76,4 @@ Canvas Expansion Pack is by Gene Smith-James. It includes, with thanks, tools fr
 - [CanvAdminTools](https://github.com/techconsigliere/CanvAdminTools) and [CanvCleanup](https://github.com/techconsigliere/CanvCleanup) by Chris Powell (MIT license)
 - [Canvas LMS Mods](https://github.com/Code-with-Ski/Canvas-LMS-Mods) by James Sekcienski (MIT license)
 
-Their code is included with small changes, listed in [patches/README.md](patches/README.md). Licenses are in [THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md). The admin tools, Settings page and Canvas LMS Mods integration were added by [mandersj](https://github.com/mandersj).
+Their code is included with small changes, listed in [patches/README.md](patches/README.md). Licenses are in [THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md). The admin tools, Settings page and Canvas LMS Mods integration were added by Josh Manders ([mandersj](https://github.com/mandersj)).
