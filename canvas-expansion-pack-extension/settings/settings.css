@@ -94,6 +94,8 @@ code { font: 13px/1.4 Menlo, Consolas, monospace; background: var(--bg); padding
 .group-switch { width: 16px; height: 16px; accent-color: var(--green); }
 .feature-text { min-width: 0; flex: 1; }
 .feature-head { display: flex; align-items: flex-start; gap: 4px 8px; }
+.feature-title { flex: 1 1 0; min-width: 0; overflow-wrap: anywhere; }
+.feature-head .badge, .feature-head .credit { flex: none; }
 .feature-title { font-weight: 700; cursor: pointer; line-height: 1.35; }
 .feature-desc { margin: 4px 0 2px; font-size: 14px; }
 .feature-desc.clamped {
@@ -106,6 +108,7 @@ code { font: 13px/1.4 Menlo, Consolas, monospace; background: var(--bg); padding
 .option input:disabled { color: var(--muted); background: var(--bg); }
 .badge-deprecated { background: var(--muted) !important; }
 .feature-note { margin: 4px 0 0; font-size: 13px; color: var(--amber); }
+.feature-status { margin: 6px 0 0; }
 .badge {
   display: inline-block; padding: 0 6px; border-radius: 10px;
   font-size: 12px; font-weight: 700; color: #fff; background: var(--amber);
