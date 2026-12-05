@@ -319,13 +319,13 @@ class SkiReportCourseUserAccess extends SkiReport {
         }
       }
       if (url == "#") {
-        contentName.innerHTML = `<i class='icon-line ${userAccessData.icon}'></i> ${userAccessData.readable_name}`;
+        contentName.innerHTML = `<i class='icon-line ${SkiReport.escapeHtml(userAccessData.icon)}'></i> ${SkiReport.escapeHtml(userAccessData.readable_name)}`;
       } else {
         let readableName = userAccessData.readable_name;
         if (readableName == "" && assetCategory == "outcomes") {
           readableName = assetCode.replaceAll("_", " ");
         }
-        contentName.innerHTML = `<a href=${url} target="_blank"><i class='icon-line ${userAccessData.icon}'></i> ${readableName}</a>`;
+        contentName.innerHTML = `<a href="${SkiReport.escapeHtml(url)}" target="_blank"><i class='icon-line ${SkiReport.escapeHtml(userAccessData.icon)}'></i> ${SkiReport.escapeHtml(readableName)}</a>`;
       }
 
       const rowData = [

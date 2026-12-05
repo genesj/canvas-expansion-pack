@@ -3,6 +3,9 @@
 "use strict";
 
 (() => {
+  // Canvas Expansion Pack: names and titles from Canvas are shown as text.
+  const skiEscapeHtml = (text) =>
+    String(text).replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[c]);
   chrome.storage.local.get(
     {
       globalNavAdminQuickAccess: true,
@@ -603,7 +606,7 @@
       for (let baseRoleType in roleSets) {
         const rolesOfType = roleSets[baseRoleType];
         for (let role of rolesOfType) {
-          roleSelectOptions += `<option value="${role.id}">${role.label}</option>`;
+          roleSelectOptions += `<option value="${role.id}">${skiEscapeHtml(role.label)}</option>`;
         }
       }
       roleSelectOptions += `</optgroup>`;
@@ -734,7 +737,7 @@
     selectMenu?.insertAdjacentHTML(
       "beforeend",
       `
-      <option value="${account.id}">${indentation}${account.name}</option>
+      <option value="${account.id}">${indentation}${skiEscapeHtml(account.name)}</option>
     `
     );
   }
@@ -766,7 +769,7 @@
     termSelectGroup?.insertAdjacentHTML(
       "beforeend",
       `
-      <option value="${term.id}">${term.name}</option>
+      <option value="${term.id}">${skiEscapeHtml(term.name)}</option>
     `
     );
   }

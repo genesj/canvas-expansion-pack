@@ -1,6 +1,9 @@
 // Generated from vendor/Canvas-LMS-Mods/canvas-mods/accounts/home-courses-search/feature-enhance-search-results/enhance-search-results-courses.js by tools/sync-vendor.mjs. Do not edit;
 // change patches/canvas-lms-mods/ or tools/vendor.config.mjs instead.
 (() => {
+  // Canvas Expansion Pack: names and titles from Canvas are shown as text.
+  const skiEscapeHtml = (text) =>
+    String(text).replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[c]);
   if (/^\/accounts\/[0-9]+\??[^\/]*\/?$/.test(window.location.pathname)) {
     chrome.storage.local.get(
       {
@@ -331,7 +334,7 @@
         const courseCode = course["course_code"];
         courseNameLink.insertAdjacentHTML(
           "afterend",
-          `<br><span class="ski-course-code" style="font-style: italic;">${courseCode}</span>`
+          `<br><span class="ski-course-code" style="font-style: italic;">${skiEscapeHtml(courseCode)}</span>`
         );
       }
     }
@@ -342,7 +345,7 @@
         numOfStudentsTd.style.textAlign = "center";
         if (numOfStudentsTd) {
           if (!numOfStudentsTd.querySelector("a.ski-course-people")) {
-            numOfStudentsTd.innerHTML = `<a href='/courses/${course["id"]}/users' target='_blank' title='View People in course' class="ski-course-people"'>${numOfStudentsTd.innerText}</a>`;
+            numOfStudentsTd.innerHTML = `<a href='/courses/${course["id"]}/users' target='_blank' title='View People in course' class="ski-course-people"'>${skiEscapeHtml(numOfStudentsTd.innerText)}</a>`;
           }
         }
       }
@@ -371,7 +374,7 @@
         const subaccountTd = row.querySelector("td:nth-last-child(3)");
         subaccountTd.style.textAlign = "center";
         if (subaccountTd) {
-          subaccountTd.innerHTML = `<a href='/accounts/${course["account_id"]}?' target='_blank' title='Go to subaccount course search' class="ski-course-subaccount"'>${subaccountTd.innerText}</a>`;
+          subaccountTd.innerHTML = `<a href='/accounts/${course["account_id"]}?' target='_blank' title='Go to subaccount course search' class="ski-course-subaccount"'>${skiEscapeHtml(subaccountTd.innerText)}</a>`;
         }
       }
     }

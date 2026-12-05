@@ -1,6 +1,9 @@
 // Generated from vendor/Canvas-LMS-Mods/canvas-mods/accounts/sis_import/feature-sis-import-log/sis-import-log.js by tools/sync-vendor.mjs. Do not edit;
 // change patches/canvas-lms-mods/ or tools/vendor.config.mjs instead.
 (() => {
+  // Canvas Expansion Pack: names and titles from Canvas are shown as text.
+  const skiEscapeHtml = (text) =>
+    String(text).replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[c]);
   if (/^\/accounts\/[0-9]+\/sis_import\??[^\/]*\/?$/.test(window.location.pathname)) {
     chrome.storage.local.get({
       adminSisImportLog: true
@@ -356,9 +359,9 @@
       
     }
 
-    summaryTd.innerHTML += `<br><br>User: <a href='/accounts/self/users/${user["id"]}' target='_blank'>${user["name"]} (ID: ${user["id"]})</a>
-    <br>Diffing Data Set ID: ${diffingDataSetId}
-    <br>Supplied Batches: ${suppliedBatches}
+    summaryTd.innerHTML += `<br><br>User: <a href='/accounts/self/users/${user["id"]}' target='_blank'>${skiEscapeHtml(user["name"])} (ID: ${user["id"]})</a>
+    <br>Diffing Data Set ID: ${skiEscapeHtml(diffingDataSetId)}
+    <br>Supplied Batches: ${skiEscapeHtml(suppliedBatches)}
     <br>Skip Deletes: ${skipDeletes}
     <br>Change Threshold: ${changeThreshold}
     <br>Override SIS Stickiness: ${overrideSisStickiness}
@@ -366,20 +369,20 @@
 
     if (batchMode != null) {
       summaryTd.innerHTML += `<br>Batch Mode Term ID: ${batchMode}
-      <br>Batch Mode Term Id: ${batchModeTermId}`
+      <br>Batch Mode Term Id: ${skiEscapeHtml(batchModeTermId)}`
     }
 
     if (workflowState == "failed") {
       const errorMessage = (new DOMParser).parseFromString(importData["error_message"], 'text/html').body.textContent;
-      summaryTd.innerHTML += `<br><br><span class='text-error'><strong>Error Message:</strong></span><ul><li>${errorMessage}</li></ul>`;
+      summaryTd.innerHTML += `<br><br><span class='text-error'><strong>Error Message:</strong></span><ul><li>${skiEscapeHtml(errorMessage)}</li></ul>`;
     } else if (workflowState == "imported_with_messages") {
       const processingWarnings = sisImportJSON["processing_warnings"];
       summaryTd.innerHTML += `<br><br><span class='text-warning'><strong>Warning Message(s):</strong></span><ul>`;
       processingWarnings.forEach(warning => {
-        summaryTd.innerHTML += `<li>${warning[1]}`;
+        summaryTd.innerHTML += `<li>${skiEscapeHtml(warning[1])}`;
         const fileName = warning[0];
         if (fileName != null) {
-          summaryTd.innerHTML += ` for file ${warning[0]}</li>`;
+          summaryTd.innerHTML += ` for file ${skiEscapeHtml(warning[0])}</li>`;
         }
         summaryTd.innerHTML += '</li>';
       });
@@ -388,10 +391,10 @@
       const processingErrors = sisImportJSON["processing_errors"];
       summaryTd.innerHTML += `<br><br><span class='text-error'><strong>Error Message(s):</strong></span><ul>`;
       processingErrors.forEach(error => {
-        summaryTd.innerHTML += `<li>${error[1]}`;
+        summaryTd.innerHTML += `<li>${skiEscapeHtml(error[1])}`;
         const fileName = error[0];
         if (fileName != null) {
-          summaryTd.innerHTML += `from file ${error[0]}</li>`;
+          summaryTd.innerHTML += `from file ${skiEscapeHtml(error[0])}</li>`;
         }
         summaryTd.innerHTML += '</li>';
       });

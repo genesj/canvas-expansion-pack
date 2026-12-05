@@ -1,6 +1,9 @@
 // Generated from vendor/Canvas-LMS-Mods/canvas-mods/courses/all-courses-list/feature-sort-columns/sort-columns-on-all-courses.js by tools/sync-vendor.mjs. Do not edit;
 // change patches/canvas-lms-mods/ or tools/vendor.config.mjs instead.
 (() => {
+  // Canvas Expansion Pack: names and titles from Canvas are shown as text.
+  const skiEscapeHtml = (text) =>
+    String(text).replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[c]);
   if (/^\/courses\??[^\/]*\/?$/.test(window.location.pathname)) {
     chrome.storage.local.get(
       {
@@ -54,7 +57,7 @@
                   <button class="ski-ui-column-sort-btn" data-ski-sort-dir="none" ${
                     values.length <= 1 ? "disabled" : ""
                   }>
-                    ${headingName}
+                    ${skiEscapeHtml(headingName)}
                   </button>
                 `;
 

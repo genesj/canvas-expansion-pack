@@ -1,6 +1,9 @@
 // Generated from vendor/Canvas-LMS-Mods/canvas-mods/shared-locations/users/feature-enhance-courses-list/enhance-courses-list-user.js by tools/sync-vendor.mjs. Do not edit;
 // change patches/canvas-lms-mods/ or tools/vendor.config.mjs instead.
 (() => {
+  // Canvas Expansion Pack: names and titles from Canvas are shown as text.
+  const skiEscapeHtml = (text) =>
+    String(text).replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[c]);
   if (
     /^\/accounts\/[0-9]+\/users\/[0-9]+/.test(window.location.pathname) ||
     /^\/accounts\/self\/users\/[0-9]+/.test(window.location.pathname) ||
@@ -107,7 +110,7 @@
       <option value="">All Terms</option>
       <option value="Default Term">Default Term</option>`;
     terms.forEach((term) => {
-      termSelectMenu += `<option value="${term}">${term}</option>`;
+      termSelectMenu += `<option value="${skiEscapeHtml(term)}">${skiEscapeHtml(term)}</option>`;
     });
     termSelectMenu += `</select>`;
     wrapper.insertAdjacentHTML("beforeend", termSelectMenu);
@@ -151,7 +154,7 @@
     let roleSelectMenu = `<select id="ski-course-role-select-filter" style="margin-right: 5px;">
         <option value="">All Roles</option>`;
     roles.forEach((role) => {
-      roleSelectMenu += `<option value="${role}">${role}</option>`;
+      roleSelectMenu += `<option value="${skiEscapeHtml(role)}">${skiEscapeHtml(role)}</option>`;
     });
     roleSelectMenu += `</select>`;
     wrapper.insertAdjacentHTML("beforeend", roleSelectMenu);
@@ -567,10 +570,10 @@
                 const courseName = courseNameLink.querySelector("span.name");
                 let courseCodes = "";
                 if (isCourseCodeEnabled) {
-                  courseCodes += `<span class="ski-course-code-wrapper subtitle" style="word-break: break-word; font-style: italic;">Course Code: <span class="ski-course-code">${courseCode}</span></span>`;
+                  courseCodes += `<span class="ski-course-code-wrapper subtitle" style="word-break: break-word; font-style: italic;">Course Code: <span class="ski-course-code">${skiEscapeHtml(courseCode)}</span></span>`;
                 }
                 if (isSisCourseIdEnabled) {
-                  courseCodes += `<span class="ski-sis-course-id-wrapper subtitle" style="word-break: break-word; font-style: italic;">SIS Course ID: <span class="ski-sis-course-id">${sisCourseId}</span></span>`;
+                  courseCodes += `<span class="ski-sis-course-id-wrapper subtitle" style="word-break: break-word; font-style: italic;">SIS Course ID: <span class="ski-sis-course-id">${skiEscapeHtml(sisCourseId)}</span></span>`;
                 }
                 courseName.insertAdjacentHTML("afterend", courseCodes);
               })

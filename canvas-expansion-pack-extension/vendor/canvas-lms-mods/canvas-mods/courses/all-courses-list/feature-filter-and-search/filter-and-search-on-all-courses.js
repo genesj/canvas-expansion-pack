@@ -1,6 +1,9 @@
 // Generated from vendor/Canvas-LMS-Mods/canvas-mods/courses/all-courses-list/feature-filter-and-search/filter-and-search-on-all-courses.js by tools/sync-vendor.mjs. Do not edit;
 // change patches/canvas-lms-mods/ or tools/vendor.config.mjs instead.
 (() => {
+  // Canvas Expansion Pack: names and titles from Canvas are shown as text.
+  const skiEscapeHtml = (text) =>
+    String(text).replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[c]);
   if (/^\/courses\??[^\/]*\/?$/.test(window.location.pathname)) {
     chrome.storage.local.get(
       {
@@ -197,7 +200,7 @@
                     newCourseTermFilter.insertAdjacentHTML(
                       "beforeend",
                       `
-                      <option value="${term}">${term}</option>
+                      <option value="${skiEscapeHtml(term)}">${skiEscapeHtml(term)}</option>
                     `
                     );
                   }
@@ -248,7 +251,7 @@
                     newCourseRoleFilter.insertAdjacentHTML(
                       "beforeend",
                       `
-                        <option value="${role}">${role}</option>
+                        <option value="${skiEscapeHtml(role)}">${skiEscapeHtml(role)}</option>
                       `
                     );
                   }
@@ -299,7 +302,7 @@
                     newCoursePublishedFilter.insertAdjacentHTML(
                       "beforeend",
                       `
-                      <option value="${state}">${state}</option>
+                      <option value="${skiEscapeHtml(state)}">${skiEscapeHtml(state)}</option>
                     `
                     );
                   }

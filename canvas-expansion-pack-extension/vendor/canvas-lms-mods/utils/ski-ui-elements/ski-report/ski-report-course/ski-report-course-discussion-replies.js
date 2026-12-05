@@ -257,7 +257,7 @@ class SkiReportCourseDiscussionReplies extends SkiReport {
       link.href = authorUrl;
       link.target = "_blank";
       link.title = `View Course Profile of ${author.display_name}`;
-      link.innerHTML = author.display_name;
+      link.textContent = author.display_name;
       authorName = link;
     }
 
@@ -266,7 +266,7 @@ class SkiReportCourseDiscussionReplies extends SkiReport {
     discussionLink.href = discussion.html_url;
     discussionLink.target = "_blank";
     discussionLink.title = "Go to discussion";
-    discussionLink.innerHTML = discussionTitle;
+    discussionLink.textContent = discussionTitle;
 
     let createdAtDate = discussion.created_at;
     let createdAtDateIso = "";
@@ -334,7 +334,7 @@ class SkiReportCourseDiscussionReplies extends SkiReport {
         link.href = authorUrl;
         link.target = "_blank";
         link.title = `View Course Profile of ${participant.name}`;
-        link.innerHTML = participant.name;
+        link.textContent = participant.name;
         authorName = link;
         participants[authorId]["replyCount"].addReply();
       }
@@ -344,7 +344,7 @@ class SkiReportCourseDiscussionReplies extends SkiReport {
       discussionLink.href = discussion.html_url;
       discussionLink.target = "_blank";
       discussionLink.title = "Go to discussion";
-      discussionLink.innerHTML = discussionTitle;
+      discussionLink.textContent = discussionTitle;
 
       let createdAtDate = reply.created_at;
       let createdAtDateIso = "";

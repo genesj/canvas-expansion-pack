@@ -1,6 +1,9 @@
 // Generated from vendor/Canvas-LMS-Mods/canvas-mods/courses/users/feature-section-filter/section-filter-in-course.js by tools/sync-vendor.mjs. Do not edit;
 // change patches/canvas-lms-mods/ or tools/vendor.config.mjs instead.
 (() => {
+  // Canvas Expansion Pack: names and titles from Canvas are shown as text.
+  const skiEscapeHtml = (text) =>
+    String(text).replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[c]);
   if (/^\/courses\/[0-9]+\/users\??[^\/]*\/?$/.test(window.location.pathname)) {
     chrome.storage.local.get(
       {
@@ -105,7 +108,7 @@
         sectionFilter.insertAdjacentHTML(
           "beforeend",
           `
-          <option value="${name}">${name}</option>
+          <option value="${skiEscapeHtml(name)}">${skiEscapeHtml(name)}</option>
         `
         );
       }

@@ -3,6 +3,9 @@
 "use strict";
 
 (() => {
+  // Canvas Expansion Pack: names and titles from Canvas are shown as text.
+  const skiEscapeHtml = (text) =>
+    String(text).replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[c]);
   if (
     /^\/(course|account)s\/([0-9]+)\/rubrics/.test(window.location.pathname) ||
     /^\/courses\/([0-9]+)\/assignments\/[0-9]+/.test(window.location.pathname)
@@ -422,9 +425,9 @@
       <div class="criterion_description_container">
         <div class="description_content">
           <span role="text">
-            <span class="description description_title">${rowDetails[0]}</span>
+            <span class="description description_title">${skiEscapeHtml(rowDetails[0])}</span>
             <div class="long_description small_description">${
-              rowDetails[1]
+              skiEscapeHtml(rowDetails[1])
             }</div>
           </span>
           <div class="hide_when_learning_outcome">
@@ -470,7 +473,7 @@
     criterionPointsTd.innerHTML = `
       <div class="editing" style="white-space: normal">
         <span style="white-space: nowrap; font-size: 0.8em">
-          <input disabled type="text" aria-label="Points" value="${rowDetails[3]}" class="criterion_points span1 no-margin-bottom">
+          <input disabled type="text" aria-label="Points" value="${skiEscapeHtml(rowDetails[3])}" class="criterion_points span1 no-margin-bottom">
             pts
         </span><br>
       </div>
@@ -520,18 +523,18 @@
               <div class="rating-main">
                 <span role="text" class="rating-content-wrapper">
                   <span class="nobr toggle_for_hide_points ">
-                    <span class="points">${rowDetails[i]}</span>
+                    <span class="points">${skiEscapeHtml(rowDetails[i])}</span>
                     <span class="range_rating" ${
                       rowDetails[2] ? "" : "style='display: none;'"
                     }>to &gt;
-                      <span class="min_points">${rowDetails[i + 3]}</span>
+                      <span class="min_points">${skiEscapeHtml(rowDetails[i + 3])}</span>
                     </span> pts
                   </span>
                   <span class="description rating_description_value">${
-                    rowDetails[i + 1]
+                    skiEscapeHtml(rowDetails[i + 1])
                   }</span>
                   <span class="rating_long_description small_description">${
-                    rowDetails[i + 2]
+                    skiEscapeHtml(rowDetails[i + 2])
                   }</span>
                 </span>
                 <span class="rating_id" style="display: none;">blank</span>
@@ -548,7 +551,7 @@
               <div class="rating-main">
                 <span role="text" class="rating-content-wrapper">
                   <span class="nobr toggle_for_hide_points ">
-                    <span class="points">${rowDetails[i]}</span>
+                    <span class="points">${skiEscapeHtml(rowDetails[i])}</span>
                     <span class="range_rating" ${
                       rowDetails[2] && rowDetails[i] != "0"
                         ? ""
@@ -558,10 +561,10 @@
                     </span> pts
                   </span>
                   <span class="description rating_description_value">${
-                    rowDetails[i + 1]
+                    skiEscapeHtml(rowDetails[i + 1])
                   }</span>
                   <span class="rating_long_description small_description">${
-                    rowDetails[i + 2]
+                    skiEscapeHtml(rowDetails[i + 2])
                   }</span>
                 </span>
                 <span class="rating_id" style="display: none;">blank</span>
@@ -577,18 +580,18 @@
               <div class="rating-main">
                 <span role="text" class="rating-content-wrapper">
                   <span class="nobr toggle_for_hide_points ">
-                    <span class="points">${rowDetails[i]}</span>
+                    <span class="points">${skiEscapeHtml(rowDetails[i])}</span>
                     <span class="range_rating" ${
                       rowDetails[2] ? "" : "style='display: none;'"
                     }>to &gt;
-                      <span class="min_points">${rowDetails[i + 3]}</span>
+                      <span class="min_points">${skiEscapeHtml(rowDetails[i + 3])}</span>
                     </span> pts
                   </span>
                   <span class="description rating_description_value">${
-                    rowDetails[i + 1]
+                    skiEscapeHtml(rowDetails[i + 1])
                   }</span>
                   <span class="rating_long_description small_description">${
-                    rowDetails[i + 2]
+                    skiEscapeHtml(rowDetails[i + 2])
                   }</span>
                 </span>
                 <span class="rating_id" style="display: none;">blank</span>
@@ -658,7 +661,7 @@
             <span class="screenreader-only">This criterion is linked to a Learning Outcome</span>
           </span> 
           <span role="text">
-            <span class="description description_title">${outcomeDetails.title}</span>
+            <span class="description description_title">${skiEscapeHtml(outcomeDetails.title)}</span>
             <span class="learning_outcome_id" style="display: none;">${outcomeId}</span>
             <span class="criterion_id" style="display: none;"></span>
             <div class="long_description small_description">${outcomeDetails.description}</div>
@@ -736,7 +739,7 @@
                   <span class="nobr toggle_for_hide_points ">
                     <span class="points">${rating.points}</span>
                   </span>
-                  <span class="description rating_description_value">${rating.description}</span>
+                  <span class="description rating_description_value">${skiEscapeHtml(rating.description)}</span>
                   <span class="rating_long_description small_description"></span>
                 </span>
                 <span class="rating_id" style="display: none;">blank</span>
@@ -753,7 +756,7 @@
                   <span class="nobr toggle_for_hide_points ">
                     <span class="points">${rating.points}</span>
                   </span>
-                  <span class="description rating_description_value">${rating.description}</span>
+                  <span class="description rating_description_value">${skiEscapeHtml(rating.description)}</span>
                   <span class="rating_long_description small_description"></span>
                 </span>
                 <span class="rating_id" style="display: none;">blank</span>
@@ -770,7 +773,7 @@
                   <span class="nobr toggle_for_hide_points ">
                     <span class="points">${rating.points}</span>
                   </span>
-                  <span class="description rating_description_value">${rating.description}</span>
+                  <span class="description rating_description_value">${skiEscapeHtml(rating.description)}</span>
                   <span class="rating_long_description small_description"></span>
                 </span>
                 <span class="rating_id" style="display: none;">blank</span>

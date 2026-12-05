@@ -777,7 +777,7 @@ class SkiReportCourseSimpleSearch extends SkiReport {
 
     const pageTitleLink = this.#createAnchor(
       page.html_url,
-      this.#highlightMatches(pageTitle, searchValue)
+      this.#highlightMatches(SkiReport.escapeHtml(pageTitle), searchValue)
     );
 
     const contentWrapper = this.#createContentWrapper(pageBody, searchValue);
@@ -811,7 +811,7 @@ class SkiReportCourseSimpleSearch extends SkiReport {
 
     const discussionTitleLink = this.#createAnchor(
       discussion.html_url,
-      this.#highlightMatches(discussionTitle, searchValue)
+      this.#highlightMatches(SkiReport.escapeHtml(discussionTitle), searchValue)
     );
 
     const contentWrapper = this.#createContentWrapper(
@@ -850,7 +850,7 @@ class SkiReportCourseSimpleSearch extends SkiReport {
 
     const assignmentNameLink = this.#createAnchor(
       assignment.html_url,
-      this.#highlightMatches(assignmentName, searchValue)
+      this.#highlightMatches(SkiReport.escapeHtml(assignmentName), searchValue)
     );
 
     const contentWrapper = this.#createContentWrapper(
@@ -883,13 +883,13 @@ class SkiReportCourseSimpleSearch extends SkiReport {
 
     const downloadFileNameLink = this.#createAnchor(
       file.url,
-      `Download: ${this.#highlightMatches(displayName, searchValue)}`
+      `Download: ${this.#highlightMatches(SkiReport.escapeHtml(displayName), searchValue)}`
     );
     downloadFileNameLink.title = `Download file: ${fileName}`;
 
     const previewFileNameLink = this.#createAnchor(
       `${file.url.split("?")[0]}?wrap=1`,
-      `Preview file: ${this.#highlightMatches(displayName, searchValue)}`
+      `Preview file: ${this.#highlightMatches(SkiReport.escapeHtml(displayName), searchValue)}`
     );
     previewFileNameLink.title = `Preview file: ${fileName}`;
 
@@ -913,7 +913,7 @@ class SkiReportCourseSimpleSearch extends SkiReport {
 
     const itemNameLink = this.#createAnchor(
       item.html_url,
-      this.#highlightMatches(itemName, searchValue)
+      this.#highlightMatches(SkiReport.escapeHtml(itemName), searchValue)
     );
 
     const rowData = [

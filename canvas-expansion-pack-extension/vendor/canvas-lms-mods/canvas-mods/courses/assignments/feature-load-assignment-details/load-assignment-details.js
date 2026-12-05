@@ -3,6 +3,9 @@
 "use strict";
 
 (() => {
+  // Canvas Expansion Pack: names and titles from Canvas are shown as text.
+  const skiEscapeHtml = (text) =>
+    String(text).replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[c]);
   if (
     /^\/courses\/[0-9]+\/assignments/.test(window.location.pathname) &&
     !/^\/courses\/[0-9]+\/assignments\//.test(window.location.pathname)
@@ -114,7 +117,7 @@
           }
         }
         submissionTypesMessageContainer.innerHTML = `
-          <span class="text-info">Submission Types: ${submissionTypesInfo}</span>
+          <span class="text-info">Submission Types: ${skiEscapeHtml(submissionTypesInfo)}</span>
         `;
         rowInfo.appendChild(submissionTypesMessageContainer);
 
@@ -159,7 +162,7 @@
               <span class="text-info">
                 <a target="_blank" href="/courses/${courseId}/rubrics/${
               rubricSettings.id
-            }" title="View rubric">${rubricSettings.title}</a> | 
+            }" title="View rubric">${skiEscapeHtml(rubricSettings.title)}</a> | 
                 Used for grading | 
                 ${
                   hasOutcomeCriteria
@@ -173,7 +176,7 @@
               <span class="text-info">
                 <a target="_blank" href="/courses/${courseId}/rubrics/${
               rubricSettings.id
-            }" title="View rubric">${rubricSettings.title}</a> | 
+            }" title="View rubric">${skiEscapeHtml(rubricSettings.title)}</a> | 
                 <span class="text-warning"><i class="icon-line icon-warning" style="font-size: 0.75rem;"></i> Not used for grading</span> | 
                 ${
                   hasOutcomeCriteria

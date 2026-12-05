@@ -1,6 +1,9 @@
 // Generated from vendor/Canvas-LMS-Mods/canvas-mods/courses/modules/feature-jump-to-module/jump-to-module.js by tools/sync-vendor.mjs. Do not edit;
 // change patches/canvas-lms-mods/ or tools/vendor.config.mjs instead.
 (() => {
+  // Canvas Expansion Pack: names and titles from Canvas are shown as text.
+  const skiEscapeHtml = (text) =>
+    String(text).replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[c]);
   if (
     /^\/courses\/[0-9]+\/modules\??[^\/]*\/?$/.test(window.location.pathname) ||
     /^\/courses\/[0-9]+\??[^\/]*\/?$/.test(window.location.pathname) // In case course home is set to modules
@@ -114,7 +117,7 @@
             addBackToTopButton(moduleDiv);
 
             const menuLinkItem = document.createElement("li");
-            menuLinkItem.innerHTML = `<a href='#context_module_${moduleId}'>${moduleName}</a>`;
+            menuLinkItem.innerHTML = `<a href='#context_module_${moduleId}'>${skiEscapeHtml(moduleName)}</a>`;
             menuList.insertAdjacentElement("beforeEnd", menuLinkItem);
           }
         }

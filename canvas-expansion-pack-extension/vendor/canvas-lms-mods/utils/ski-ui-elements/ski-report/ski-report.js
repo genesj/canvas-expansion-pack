@@ -121,6 +121,7 @@ class SkiReport {
     const messageWrapper = this.#reportContainer.querySelector(
       ".ski-ui-loading-message-wrapper"
     );
+    newMessage = SkiReport.escapeHtml(newMessage);
     if (messageType == "clear") {
       messageWrapper.innerHTML = "";
     } else if (messageType == "success") {
@@ -248,6 +249,11 @@ class SkiReport {
         this.enableInteractiveElements(disabledElements);
       });
     });
+  }
+
+  // Canvas Expansion Pack: names and titles from Canvas are shown as text.
+  static escapeHtml(text) {
+    return String(text).replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[c]);
   }
 
   static sanitizeText(unsanitizedText) {

@@ -3,6 +3,9 @@
 "use strict";
 
 (() => {
+  // Canvas Expansion Pack: names and titles from Canvas are shown as text.
+  const skiEscapeHtml = (text) =>
+    String(text).replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[c]);
   if (/^\/\??[^\/]*\/?$/.test(window.location.pathname)) {
     chrome.storage.local.get(
       {
@@ -122,7 +125,7 @@
                 currentGrade
                   ? currentGrade == "LOCKED"
                     ? "<i class='icon-Solid icon-lock'></i>"
-                    : currentGrade
+                    : skiEscapeHtml(currentGrade)
                   : "N/A"
               }
             </span>

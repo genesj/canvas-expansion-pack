@@ -37,13 +37,13 @@
           const breadcrumbNavUserNameSpan =
             breadcrumbNavUserNameLink.querySelector("span");
           if (breadcrumbNavUserNameSpan) {
-            breadcrumbNavUserNameSpan.innerHTML = userDisplayName;
+            breadcrumbNavUserNameSpan.textContent = userDisplayName;
           }
 
           const headings = [...document.querySelectorAll("div#content h2")];
           for (let heading of headings) {
             if (heading.innerText.includes("I'm")) {
-              heading.innerHTML = heading.innerText.replace(
+              heading.textContent = heading.innerText.replace(
                 "I'm",
                 `${userDisplayName} is`
               );
