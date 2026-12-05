@@ -93,23 +93,16 @@
     return el('code', { className: 'example' }, 'https://', ...parts);
   }
 
-  // The project tag on each tool. It names who made it: the full credit shows
-  // on hover or keyboard focus, and a click (or tap) keeps it open until Esc
-  // or a click elsewhere, so the project link inside can be used.
+  // A button with a bubble: it shows on hover or keyboard focus, and a click
+  // (or tap) keeps it open until Esc or a click elsewhere, so a link inside
+  // can be used.
   let bubbleCount = 0;
-  function creditTag(f) {
-    const source = SOURCES[f.source];
-    if (!source) return null;
-    const id = `credit-${++bubbleCount}`;
-    const button = el('button', { type: 'button', className: `tag tag-${f.source}`, textContent: source.tag });
-    button.setAttribute('aria-label', `${source.tag}: who made ${f.title}`);
+  function withBubble(button, wrapClass, ...tipContent) {
+    const id = `bubble-${++bubbleCount}`;
     button.setAttribute('aria-describedby', id);
     button.setAttribute('aria-expanded', 'false');
-    const tip = el('span', { id, className: 'bubble', role: 'tooltip' },
-      'From ',
-      el('a', { href: source.url, target: '_blank', rel: 'noopener', textContent: source.project }),
-      ` by ${source.author}. ${source.license} license.`);
-    const wrap = el('span', { className: 'credit' }, button, tip);
+    const tip = el('span', { id, className: 'bubble', role: 'tooltip' }, ...tipContent);
+    const wrap = el('span', { className: `pop ${wrapClass}` }, button, tip);
     const pin = on => {
       wrap.classList.toggle('pinned', on);
       button.setAttribute('aria-expanded', String(on));
@@ -118,6 +111,27 @@
     wrap.addEventListener('keydown', e => { if (e.key === 'Escape') { pin(false); button.blur(); } });
     wrap.__unpin = () => pin(false);
     return wrap;
+  }
+
+  // The project tag on each tool. It names who made it; the bubble has the
+  // full credit and the project link.
+  function creditTag(f) {
+    const source = SOURCES[f.source];
+    if (!source) return null;
+    const button = el('button', { type: 'button', className: `tag tag-${f.source}`, textContent: source.tag });
+    button.setAttribute('aria-label', `${source.tag}: who made ${f.title}`);
+    return withBubble(button, 'credit',
+      'From ',
+      el('a', { href: source.url, target: '_blank', rel: 'noopener', textContent: source.project }),
+      ` by ${source.author}. ${source.license} license.`);
+  }
+
+  // "Usage Location" link on each tool: the bubble shows an example address
+  // of the Canvas page where the tool appears.
+  function usageLocation(f) {
+    const button = el('button', { type: 'button', className: 'link usage-link', textContent: 'Usage Location' });
+    button.setAttribute('aria-label', `Usage Location of ${f.title}`);
+    return withBubble(button, 'usage', exampleUrl(f.seeAt));
   }
 
   // Long descriptions show their first lines, with More / Less.
@@ -170,7 +184,7 @@
           creditTag(f)),
         f.deprecated ? el('p', { className: 'feature-note', textContent: `No longer works: ${f.deprecated}` }) : null,
         description(f, descId),
-        f.seeAt ? el('p', { className: 'feature-meta' }, 'Example: ', exampleUrl(f.seeAt)) : null,
+        f.seeAt ? el('p', { className: 'feature-meta' }, usageLocation(f)) : null,
         f.deprecated ? el('p', { className: 'feature-status' }, el('span', { className: 'badge badge-deprecated', textContent: 'Deprecated' })) : null,
         ...options.map(o => o.node)));
 
@@ -371,9 +385,9 @@
     showSaved();
   });
 
-  // A click anywhere else closes an open credit tooltip.
+  // A click anywhere else closes an open bubble.
   document.addEventListener('pointerdown', e => {
-    for (const w of document.querySelectorAll('.credit.pinned')) if (!w.contains(e.target)) w.__unpin();
+    for (const w of document.querySelectorAll('.pop.pinned')) if (!w.contains(e.target)) w.__unpin();
   });
 
   // Keep up if the popup finishes an admin check while this page is open.

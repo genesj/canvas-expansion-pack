@@ -120,7 +120,8 @@ code { font: 13px/1.4 Menlo, Consolas, monospace; background: var(--bg); padding
 
 /* Project tag: names who made the tool; the full credit shows on hover,
    focus or click, below the tag and lined up with its right edge. */
-.credit { position: relative; display: inline-flex; margin-left: auto; flex: none; }
+.pop { position: relative; display: inline-flex; }
+.credit { margin-left: auto; flex: none; }
 .tag {
   padding: 0 7px; border-radius: 10px; border: 1px solid var(--line);
   background: #fff; color: var(--muted); font: 600 11px/18px "Lato", "Helvetica Neue", Arial, sans-serif;
@@ -146,10 +147,16 @@ code { font: 13px/1.4 Menlo, Consolas, monospace; background: var(--bg); padding
   border: 6px solid transparent; border-bottom-color: var(--ink);
 }
 .bubble::before { content: ""; position: absolute; left: 0; right: 0; bottom: 100%; height: 10px; }
-.credit:hover .bubble, .credit:focus-within .bubble, .credit.pinned .bubble { display: block; }
+.pop:hover .bubble, .pop:focus-within .bubble, .pop.pinned .bubble { display: block; }
+
+/* Usage location: the bubble opens below the link, lined up with its left edge. */
+.usage-link { font-size: 13px; }
+.usage .bubble { left: 0; right: auto; max-width: 300px; overflow-wrap: anywhere; }
+.usage .bubble::after { left: 12px; right: auto; }
 
 /* Example addresses: the parts to fill in are shown as placeholders. */
-.example { color: var(--ink); }
+.example { color: #fff; background: none; }
+.usage .placeholder { color: #FFD27A; }
 .placeholder { font-style: italic; color: var(--amber); }
 .placeholder::before { content: "<"; }
 .placeholder::after { content: ">"; }
