@@ -712,6 +712,7 @@
         "audience": "teachers",
         "area": "Course: People",
         "seeAt": "/courses/:course/users",
+        "deprecated": "Canvas's new People page replaced the role dropdown this feature adds its section filter next to. Sorting by the Section column still works.",
         "files": [
           "vendor/canvas-lms-mods/canvas-mods/courses/users/feature-section-filter/section-filter-in-course.js"
         ]
@@ -1036,6 +1037,7 @@
         "audience": "admins",
         "area": "Admin: People",
         "seeAt": "/accounts/:account/users/:user",
+        "deprecated": "The Courses list on a user's page no longer has the heading this feature adds its Simple Search button to.",
         "files": [
           "vendor/canvas-lms-mods/canvas-mods/shared-locations/users/feature-simple-search/user-simple-search.js"
         ]

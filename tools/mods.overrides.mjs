@@ -58,6 +58,12 @@ export const FEATURES = {
   rubricsSearch: {
     deprecated: "Canvas's new Rubrics page has its own search and no longer has the list this feature adds a search box to.",
   },
+  adminUsersEnrollmentsSimpleSearch: {
+    deprecated: "The Courses list on a user's page no longer has the heading this feature adds its Simple Search button to.",
+  },
+  coursePeopleSectionFilter: {
+    deprecated: "Canvas's new People page replaced the role dropdown this feature adds its section filter next to. Sorting by the Section column still works.",
+  },
   courseGlobalSimpleSearchPosition: { optionLabel: 'Position in the course menu' },
   adminUsersEnrollmentsDefaultHeight: { optionLabel: 'Default height (px)' },
   adminUsersAccountsDefaultHeight: { optionLabel: 'Default height (px)' },
