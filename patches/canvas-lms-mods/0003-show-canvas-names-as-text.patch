@@ -1,0 +1,619 @@
+--- a/canvas-mods/accounts/home-courses-search/feature-enhance-search-results/enhance-search-results-courses.js
++++ b/canvas-mods/accounts/home-courses-search/feature-enhance-search-results/enhance-search-results-courses.js
+@@ -1,4 +1,7 @@
+ (() => {
++  // Canvas Expansion Pack: names and titles from Canvas are shown as text.
++  const skiEscapeHtml = (text) =>
++    String(text).replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[c]);
+   if (/^\/accounts\/[0-9]+\??[^\/]*\/?$/.test(window.location.pathname)) {
+     chrome.storage.sync.get(
+       {
+@@ -329,7 +332,7 @@
+         const courseCode = course["course_code"];
+         courseNameLink.insertAdjacentHTML(
+           "afterend",
+-          `<br><span class="ski-course-code" style="font-style: italic;">${courseCode}</span>`
++          `<br><span class="ski-course-code" style="font-style: italic;">${skiEscapeHtml(courseCode)}</span>`
+         );
+       }
+     }
+@@ -340,7 +343,7 @@
+         numOfStudentsTd.style.textAlign = "center";
+         if (numOfStudentsTd) {
+           if (!numOfStudentsTd.querySelector("a.ski-course-people")) {
+-            numOfStudentsTd.innerHTML = `<a href='/courses/${course["id"]}/users' target='_blank' title='View People in course' class="ski-course-people"'>${numOfStudentsTd.innerText}</a>`;
++            numOfStudentsTd.innerHTML = `<a href='/courses/${course["id"]}/users' target='_blank' title='View People in course' class="ski-course-people"'>${skiEscapeHtml(numOfStudentsTd.innerText)}</a>`;
+           }
+         }
+       }
+@@ -369,7 +372,7 @@
+         const subaccountTd = row.querySelector("td:nth-last-child(3)");
+         subaccountTd.style.textAlign = "center";
+         if (subaccountTd) {
+-          subaccountTd.innerHTML = `<a href='/accounts/${course["account_id"]}?' target='_blank' title='Go to subaccount course search' class="ski-course-subaccount"'>${subaccountTd.innerText}</a>`;
++          subaccountTd.innerHTML = `<a href='/accounts/${course["account_id"]}?' target='_blank' title='Go to subaccount course search' class="ski-course-subaccount"'>${skiEscapeHtml(subaccountTd.innerText)}</a>`;
+         }
+       }
+     }
+--- a/canvas-mods/accounts/sis_import/feature-sis-import-log/sis-import-log.js
++++ b/canvas-mods/accounts/sis_import/feature-sis-import-log/sis-import-log.js
+@@ -1,4 +1,7 @@
+ (() => {
++  // Canvas Expansion Pack: names and titles from Canvas are shown as text.
++  const skiEscapeHtml = (text) =>
++    String(text).replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[c]);
+   if (/^\/accounts\/[0-9]+\/sis_import\??[^\/]*\/?$/.test(window.location.pathname)) {
+     chrome.storage.sync.get({
+       adminSisImportLog: true
+@@ -354,9 +357,9 @@
+       
+     }
+ 
+-    summaryTd.innerHTML += `<br><br>User: <a href='/accounts/self/users/${user["id"]}' target='_blank'>${user["name"]} (ID: ${user["id"]})</a>
+-    <br>Diffing Data Set ID: ${diffingDataSetId}
+-    <br>Supplied Batches: ${suppliedBatches}
++    summaryTd.innerHTML += `<br><br>User: <a href='/accounts/self/users/${user["id"]}' target='_blank'>${skiEscapeHtml(user["name"])} (ID: ${user["id"]})</a>
++    <br>Diffing Data Set ID: ${skiEscapeHtml(diffingDataSetId)}
++    <br>Supplied Batches: ${skiEscapeHtml(suppliedBatches)}
+     <br>Skip Deletes: ${skipDeletes}
+     <br>Change Threshold: ${changeThreshold}
+     <br>Override SIS Stickiness: ${overrideSisStickiness}
+@@ -364,20 +367,20 @@
+ 
+     if (batchMode != null) {
+       summaryTd.innerHTML += `<br>Batch Mode Term ID: ${batchMode}
+-      <br>Batch Mode Term Id: ${batchModeTermId}`
++      <br>Batch Mode Term Id: ${skiEscapeHtml(batchModeTermId)}`
+     }
+ 
+     if (workflowState == "failed") {
+       const errorMessage = (new DOMParser).parseFromString(importData["error_message"], 'text/html').body.textContent;
+-      summaryTd.innerHTML += `<br><br><span class='text-error'><strong>Error Message:</strong></span><ul><li>${errorMessage}</li></ul>`;
++      summaryTd.innerHTML += `<br><br><span class='text-error'><strong>Error Message:</strong></span><ul><li>${skiEscapeHtml(errorMessage)}</li></ul>`;
+     } else if (workflowState == "imported_with_messages") {
+       const processingWarnings = sisImportJSON["processing_warnings"];
+       summaryTd.innerHTML += `<br><br><span class='text-warning'><strong>Warning Message(s):</strong></span><ul>`;
+       processingWarnings.forEach(warning => {
+-        summaryTd.innerHTML += `<li>${warning[1]}`;
++        summaryTd.innerHTML += `<li>${skiEscapeHtml(warning[1])}`;
+         const fileName = warning[0];
+         if (fileName != null) {
+-          summaryTd.innerHTML += ` for file ${warning[0]}</li>`;
++          summaryTd.innerHTML += ` for file ${skiEscapeHtml(warning[0])}</li>`;
+         }
+         summaryTd.innerHTML += '</li>';
+       });
+@@ -386,10 +389,10 @@
+       const processingErrors = sisImportJSON["processing_errors"];
+       summaryTd.innerHTML += `<br><br><span class='text-error'><strong>Error Message(s):</strong></span><ul>`;
+       processingErrors.forEach(error => {
+-        summaryTd.innerHTML += `<li>${error[1]}`;
++        summaryTd.innerHTML += `<li>${skiEscapeHtml(error[1])}`;
+         const fileName = error[0];
+         if (fileName != null) {
+-          summaryTd.innerHTML += `from file ${error[0]}</li>`;
++          summaryTd.innerHTML += `from file ${skiEscapeHtml(error[0])}</li>`;
+         }
+         summaryTd.innerHTML += '</li>';
+       });
+--- a/canvas-mods/courses/all-courses-list/feature-filter-and-search/filter-and-search-on-all-courses.js
++++ b/canvas-mods/courses/all-courses-list/feature-filter-and-search/filter-and-search-on-all-courses.js
+@@ -1,4 +1,7 @@
+ (() => {
++  // Canvas Expansion Pack: names and titles from Canvas are shown as text.
++  const skiEscapeHtml = (text) =>
++    String(text).replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[c]);
+   if (/^\/courses\??[^\/]*\/?$/.test(window.location.pathname)) {
+     chrome.storage.sync.get(
+       {
+@@ -195,7 +198,7 @@
+                     newCourseTermFilter.insertAdjacentHTML(
+                       "beforeend",
+                       `
+-                      <option value="${term}">${term}</option>
++                      <option value="${skiEscapeHtml(term)}">${skiEscapeHtml(term)}</option>
+                     `
+                     );
+                   }
+@@ -246,7 +249,7 @@
+                     newCourseRoleFilter.insertAdjacentHTML(
+                       "beforeend",
+                       `
+-                        <option value="${role}">${role}</option>
++                        <option value="${skiEscapeHtml(role)}">${skiEscapeHtml(role)}</option>
+                       `
+                     );
+                   }
+@@ -297,7 +300,7 @@
+                     newCoursePublishedFilter.insertAdjacentHTML(
+                       "beforeend",
+                       `
+-                      <option value="${state}">${state}</option>
++                      <option value="${skiEscapeHtml(state)}">${skiEscapeHtml(state)}</option>
+                     `
+                     );
+                   }
+--- a/canvas-mods/courses/all-courses-list/feature-sort-columns/sort-columns-on-all-courses.js
++++ b/canvas-mods/courses/all-courses-list/feature-sort-columns/sort-columns-on-all-courses.js
+@@ -1,4 +1,7 @@
+ (() => {
++  // Canvas Expansion Pack: names and titles from Canvas are shown as text.
++  const skiEscapeHtml = (text) =>
++    String(text).replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[c]);
+   if (/^\/courses\??[^\/]*\/?$/.test(window.location.pathname)) {
+     chrome.storage.sync.get(
+       {
+@@ -52,7 +55,7 @@
+                   <button class="ski-ui-column-sort-btn" data-ski-sort-dir="none" ${
+                     values.length <= 1 ? "disabled" : ""
+                   }>
+-                    ${headingName}
++                    ${skiEscapeHtml(headingName)}
+                   </button>
+                 `;
+ 
+--- a/canvas-mods/courses/assignments/feature-load-assignment-details/load-assignment-details.js
++++ b/canvas-mods/courses/assignments/feature-load-assignment-details/load-assignment-details.js
+@@ -1,6 +1,9 @@
+ "use strict";
+ 
+ (() => {
++  // Canvas Expansion Pack: names and titles from Canvas are shown as text.
++  const skiEscapeHtml = (text) =>
++    String(text).replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[c]);
+   if (
+     /^\/courses\/[0-9]+\/assignments/.test(window.location.pathname) &&
+     !/^\/courses\/[0-9]+\/assignments\//.test(window.location.pathname)
+@@ -112,7 +115,7 @@
+           }
+         }
+         submissionTypesMessageContainer.innerHTML = `
+-          <span class="text-info">Submission Types: ${submissionTypesInfo}</span>
++          <span class="text-info">Submission Types: ${skiEscapeHtml(submissionTypesInfo)}</span>
+         `;
+         rowInfo.appendChild(submissionTypesMessageContainer);
+ 
+@@ -157,7 +160,7 @@
+               <span class="text-info">
+                 <a target="_blank" href="/courses/${courseId}/rubrics/${
+               rubricSettings.id
+-            }" title="View rubric">${rubricSettings.title}</a> | 
++            }" title="View rubric">${skiEscapeHtml(rubricSettings.title)}</a> | 
+                 Used for grading | 
+                 ${
+                   hasOutcomeCriteria
+@@ -171,7 +174,7 @@
+               <span class="text-info">
+                 <a target="_blank" href="/courses/${courseId}/rubrics/${
+               rubricSettings.id
+-            }" title="View rubric">${rubricSettings.title}</a> | 
++            }" title="View rubric">${skiEscapeHtml(rubricSettings.title)}</a> | 
+                 <span class="text-warning"><i class="icon-line icon-warning" style="font-size: 0.75rem;"></i> Not used for grading</span> | 
+                 ${
+                   hasOutcomeCriteria
+--- a/canvas-mods/courses/modules/feature-jump-to-module/jump-to-module.js
++++ b/canvas-mods/courses/modules/feature-jump-to-module/jump-to-module.js
+@@ -1,4 +1,7 @@
+ (() => {
++  // Canvas Expansion Pack: names and titles from Canvas are shown as text.
++  const skiEscapeHtml = (text) =>
++    String(text).replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[c]);
+   if (
+     /^\/courses\/[0-9]+\/modules\??[^\/]*\/?$/.test(window.location.pathname) ||
+     /^\/courses\/[0-9]+\??[^\/]*\/?$/.test(window.location.pathname) // In case course home is set to modules
+@@ -112,7 +115,7 @@
+             addBackToTopButton(moduleDiv);
+ 
+             const menuLinkItem = document.createElement("li");
+-            menuLinkItem.innerHTML = `<a href='#context_module_${moduleId}'>${moduleName}</a>`;
++            menuLinkItem.innerHTML = `<a href='#context_module_${moduleId}'>${skiEscapeHtml(moduleName)}</a>`;
+             menuList.insertAdjacentElement("beforeEnd", menuLinkItem);
+           }
+         }
+--- a/canvas-mods/courses/users/feature-section-filter/section-filter-in-course.js
++++ b/canvas-mods/courses/users/feature-section-filter/section-filter-in-course.js
+@@ -1,4 +1,7 @@
+ (() => {
++  // Canvas Expansion Pack: names and titles from Canvas are shown as text.
++  const skiEscapeHtml = (text) =>
++    String(text).replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[c]);
+   if (/^\/courses\/[0-9]+\/users\??[^\/]*\/?$/.test(window.location.pathname)) {
+     chrome.storage.sync.get(
+       {
+@@ -103,7 +106,7 @@
+         sectionFilter.insertAdjacentHTML(
+           "beforeend",
+           `
+-          <option value="${name}">${name}</option>
++          <option value="${skiEscapeHtml(name)}">${skiEscapeHtml(name)}</option>
+         `
+         );
+       }
+--- a/canvas-mods/dashboard-home/feature-grades-on-course-cards/grades-on-course-cards.js
++++ b/canvas-mods/dashboard-home/feature-grades-on-course-cards/grades-on-course-cards.js
+@@ -1,6 +1,9 @@
+ "use strict";
+ 
+ (() => {
++  // Canvas Expansion Pack: names and titles from Canvas are shown as text.
++  const skiEscapeHtml = (text) =>
++    String(text).replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[c]);
+   if (/^\/\??[^\/]*\/?$/.test(window.location.pathname)) {
+     chrome.storage.sync.get(
+       {
+@@ -120,7 +123,7 @@
+                 currentGrade
+                   ? currentGrade == "LOCKED"
+                     ? "<i class='icon-Solid icon-lock'></i>"
+-                    : currentGrade
++                    : skiEscapeHtml(currentGrade)
+                   : "N/A"
+               }
+             </span>
+--- a/canvas-mods/shared-locations/global/feature-admin-quick-access/feature-admin-quick-access-global-nav.js
++++ b/canvas-mods/shared-locations/global/feature-admin-quick-access/feature-admin-quick-access-global-nav.js
+@@ -1,6 +1,9 @@
+ "use strict";
+ 
+ (() => {
++  // Canvas Expansion Pack: names and titles from Canvas are shown as text.
++  const skiEscapeHtml = (text) =>
++    String(text).replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[c]);
+   chrome.storage.sync.get(
+     {
+       globalNavAdminQuickAccess: true,
+@@ -601,7 +604,7 @@
+       for (let baseRoleType in roleSets) {
+         const rolesOfType = roleSets[baseRoleType];
+         for (let role of rolesOfType) {
+-          roleSelectOptions += `<option value="${role.id}">${role.label}</option>`;
++          roleSelectOptions += `<option value="${role.id}">${skiEscapeHtml(role.label)}</option>`;
+         }
+       }
+       roleSelectOptions += `</optgroup>`;
+@@ -732,7 +735,7 @@
+     selectMenu?.insertAdjacentHTML(
+       "beforeend",
+       `
+-      <option value="${account.id}">${indentation}${account.name}</option>
++      <option value="${account.id}">${indentation}${skiEscapeHtml(account.name)}</option>
+     `
+     );
+   }
+@@ -764,7 +767,7 @@
+     termSelectGroup?.insertAdjacentHTML(
+       "beforeend",
+       `
+-      <option value="${term.id}">${term.name}</option>
++      <option value="${term.id}">${skiEscapeHtml(term.name)}</option>
+     `
+     );
+   }
+--- a/canvas-mods/shared-locations/rubrics/feature-import-rubric/import-rubric.js
++++ b/canvas-mods/shared-locations/rubrics/feature-import-rubric/import-rubric.js
+@@ -1,6 +1,9 @@
+ "use strict";
+ 
+ (() => {
++  // Canvas Expansion Pack: names and titles from Canvas are shown as text.
++  const skiEscapeHtml = (text) =>
++    String(text).replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[c]);
+   if (
+     /^\/(course|account)s\/([0-9]+)\/rubrics/.test(window.location.pathname) ||
+     /^\/courses\/([0-9]+)\/assignments\/[0-9]+/.test(window.location.pathname)
+@@ -420,9 +423,9 @@
+       <div class="criterion_description_container">
+         <div class="description_content">
+           <span role="text">
+-            <span class="description description_title">${rowDetails[0]}</span>
++            <span class="description description_title">${skiEscapeHtml(rowDetails[0])}</span>
+             <div class="long_description small_description">${
+-              rowDetails[1]
++              skiEscapeHtml(rowDetails[1])
+             }</div>
+           </span>
+           <div class="hide_when_learning_outcome">
+@@ -468,7 +471,7 @@
+     criterionPointsTd.innerHTML = `
+       <div class="editing" style="white-space: normal">
+         <span style="white-space: nowrap; font-size: 0.8em">
+-          <input disabled type="text" aria-label="Points" value="${rowDetails[3]}" class="criterion_points span1 no-margin-bottom">
++          <input disabled type="text" aria-label="Points" value="${skiEscapeHtml(rowDetails[3])}" class="criterion_points span1 no-margin-bottom">
+             pts
+         </span><br>
+       </div>
+@@ -518,18 +521,18 @@
+               <div class="rating-main">
+                 <span role="text" class="rating-content-wrapper">
+                   <span class="nobr toggle_for_hide_points ">
+-                    <span class="points">${rowDetails[i]}</span>
++                    <span class="points">${skiEscapeHtml(rowDetails[i])}</span>
+                     <span class="range_rating" ${
+                       rowDetails[2] ? "" : "style='display: none;'"
+                     }>to &gt;
+-                      <span class="min_points">${rowDetails[i + 3]}</span>
++                      <span class="min_points">${skiEscapeHtml(rowDetails[i + 3])}</span>
+                     </span> pts
+                   </span>
+                   <span class="description rating_description_value">${
+-                    rowDetails[i + 1]
++                    skiEscapeHtml(rowDetails[i + 1])
+                   }</span>
+                   <span class="rating_long_description small_description">${
+-                    rowDetails[i + 2]
++                    skiEscapeHtml(rowDetails[i + 2])
+                   }</span>
+                 </span>
+                 <span class="rating_id" style="display: none;">blank</span>
+@@ -546,7 +549,7 @@
+               <div class="rating-main">
+                 <span role="text" class="rating-content-wrapper">
+                   <span class="nobr toggle_for_hide_points ">
+-                    <span class="points">${rowDetails[i]}</span>
++                    <span class="points">${skiEscapeHtml(rowDetails[i])}</span>
+                     <span class="range_rating" ${
+                       rowDetails[2] && rowDetails[i] != "0"
+                         ? ""
+@@ -556,10 +559,10 @@
+                     </span> pts
+                   </span>
+                   <span class="description rating_description_value">${
+-                    rowDetails[i + 1]
++                    skiEscapeHtml(rowDetails[i + 1])
+                   }</span>
+                   <span class="rating_long_description small_description">${
+-                    rowDetails[i + 2]
++                    skiEscapeHtml(rowDetails[i + 2])
+                   }</span>
+                 </span>
+                 <span class="rating_id" style="display: none;">blank</span>
+@@ -575,18 +578,18 @@
+               <div class="rating-main">
+                 <span role="text" class="rating-content-wrapper">
+                   <span class="nobr toggle_for_hide_points ">
+-                    <span class="points">${rowDetails[i]}</span>
++                    <span class="points">${skiEscapeHtml(rowDetails[i])}</span>
+                     <span class="range_rating" ${
+                       rowDetails[2] ? "" : "style='display: none;'"
+                     }>to &gt;
+-                      <span class="min_points">${rowDetails[i + 3]}</span>
++                      <span class="min_points">${skiEscapeHtml(rowDetails[i + 3])}</span>
+                     </span> pts
+                   </span>
+                   <span class="description rating_description_value">${
+-                    rowDetails[i + 1]
++                    skiEscapeHtml(rowDetails[i + 1])
+                   }</span>
+                   <span class="rating_long_description small_description">${
+-                    rowDetails[i + 2]
++                    skiEscapeHtml(rowDetails[i + 2])
+                   }</span>
+                 </span>
+                 <span class="rating_id" style="display: none;">blank</span>
+@@ -656,7 +659,7 @@
+             <span class="screenreader-only">This criterion is linked to a Learning Outcome</span>
+           </span> 
+           <span role="text">
+-            <span class="description description_title">${outcomeDetails.title}</span>
++            <span class="description description_title">${skiEscapeHtml(outcomeDetails.title)}</span>
+             <span class="learning_outcome_id" style="display: none;">${outcomeId}</span>
+             <span class="criterion_id" style="display: none;"></span>
+             <div class="long_description small_description">${outcomeDetails.description}</div>
+@@ -734,7 +737,7 @@
+                   <span class="nobr toggle_for_hide_points ">
+                     <span class="points">${rating.points}</span>
+                   </span>
+-                  <span class="description rating_description_value">${rating.description}</span>
++                  <span class="description rating_description_value">${skiEscapeHtml(rating.description)}</span>
+                   <span class="rating_long_description small_description"></span>
+                 </span>
+                 <span class="rating_id" style="display: none;">blank</span>
+@@ -751,7 +754,7 @@
+                   <span class="nobr toggle_for_hide_points ">
+                     <span class="points">${rating.points}</span>
+                   </span>
+-                  <span class="description rating_description_value">${rating.description}</span>
++                  <span class="description rating_description_value">${skiEscapeHtml(rating.description)}</span>
+                   <span class="rating_long_description small_description"></span>
+                 </span>
+                 <span class="rating_id" style="display: none;">blank</span>
+@@ -768,7 +771,7 @@
+                   <span class="nobr toggle_for_hide_points ">
+                     <span class="points">${rating.points}</span>
+                   </span>
+-                  <span class="description rating_description_value">${rating.description}</span>
++                  <span class="description rating_description_value">${skiEscapeHtml(rating.description)}</span>
+                   <span class="rating_long_description small_description"></span>
+                 </span>
+                 <span class="rating_id" style="display: none;">blank</span>
+--- a/canvas-mods/shared-locations/users/feature-enhance-courses-list/enhance-courses-list-user.js
++++ b/canvas-mods/shared-locations/users/feature-enhance-courses-list/enhance-courses-list-user.js
+@@ -1,4 +1,7 @@
+ (() => {
++  // Canvas Expansion Pack: names and titles from Canvas are shown as text.
++  const skiEscapeHtml = (text) =>
++    String(text).replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[c]);
+   if (
+     /^\/accounts\/[0-9]+\/users\/[0-9]+/.test(window.location.pathname) ||
+     /^\/accounts\/self\/users\/[0-9]+/.test(window.location.pathname) ||
+@@ -105,7 +108,7 @@
+       <option value="">All Terms</option>
+       <option value="Default Term">Default Term</option>`;
+     terms.forEach((term) => {
+-      termSelectMenu += `<option value="${term}">${term}</option>`;
++      termSelectMenu += `<option value="${skiEscapeHtml(term)}">${skiEscapeHtml(term)}</option>`;
+     });
+     termSelectMenu += `</select>`;
+     wrapper.insertAdjacentHTML("beforeend", termSelectMenu);
+@@ -149,7 +152,7 @@
+     let roleSelectMenu = `<select id="ski-course-role-select-filter" style="margin-right: 5px;">
+         <option value="">All Roles</option>`;
+     roles.forEach((role) => {
+-      roleSelectMenu += `<option value="${role}">${role}</option>`;
++      roleSelectMenu += `<option value="${skiEscapeHtml(role)}">${skiEscapeHtml(role)}</option>`;
+     });
+     roleSelectMenu += `</select>`;
+     wrapper.insertAdjacentHTML("beforeend", roleSelectMenu);
+@@ -565,10 +568,10 @@
+                 const courseName = courseNameLink.querySelector("span.name");
+                 let courseCodes = "";
+                 if (isCourseCodeEnabled) {
+-                  courseCodes += `<span class="ski-course-code-wrapper subtitle" style="word-break: break-word; font-style: italic;">Course Code: <span class="ski-course-code">${courseCode}</span></span>`;
++                  courseCodes += `<span class="ski-course-code-wrapper subtitle" style="word-break: break-word; font-style: italic;">Course Code: <span class="ski-course-code">${skiEscapeHtml(courseCode)}</span></span>`;
+                 }
+                 if (isSisCourseIdEnabled) {
+-                  courseCodes += `<span class="ski-sis-course-id-wrapper subtitle" style="word-break: break-word; font-style: italic;">SIS Course ID: <span class="ski-sis-course-id">${sisCourseId}</span></span>`;
++                  courseCodes += `<span class="ski-sis-course-id-wrapper subtitle" style="word-break: break-word; font-style: italic;">SIS Course ID: <span class="ski-sis-course-id">${skiEscapeHtml(sisCourseId)}</span></span>`;
+                 }
+                 courseName.insertAdjacentHTML("afterend", courseCodes);
+               })
+--- a/canvas-mods/users/grades/feature-update-user-info-on-grades/update-user-info-on-grades.js
++++ b/canvas-mods/users/grades/feature-update-user-info-on-grades/update-user-info-on-grades.js
+@@ -35,13 +35,13 @@
+           const breadcrumbNavUserNameSpan =
+             breadcrumbNavUserNameLink.querySelector("span");
+           if (breadcrumbNavUserNameSpan) {
+-            breadcrumbNavUserNameSpan.innerHTML = userDisplayName;
++            breadcrumbNavUserNameSpan.textContent = userDisplayName;
+           }
+ 
+           const headings = [...document.querySelectorAll("div#content h2")];
+           for (let heading of headings) {
+             if (heading.innerText.includes("I'm")) {
+-              heading.innerHTML = heading.innerText.replace(
++              heading.textContent = heading.innerText.replace(
+                 "I'm",
+                 `${userDisplayName} is`
+               );
+--- a/utils/ski-ui-elements/ski-report/ski-report-course/ski-report-course-discussion-replies.js
++++ b/utils/ski-ui-elements/ski-report/ski-report-course/ski-report-course-discussion-replies.js
+@@ -255,7 +255,7 @@
+       link.href = authorUrl;
+       link.target = "_blank";
+       link.title = `View Course Profile of ${author.display_name}`;
+-      link.innerHTML = author.display_name;
++      link.textContent = author.display_name;
+       authorName = link;
+     }
+ 
+@@ -264,7 +264,7 @@
+     discussionLink.href = discussion.html_url;
+     discussionLink.target = "_blank";
+     discussionLink.title = "Go to discussion";
+-    discussionLink.innerHTML = discussionTitle;
++    discussionLink.textContent = discussionTitle;
+ 
+     let createdAtDate = discussion.created_at;
+     let createdAtDateIso = "";
+@@ -332,7 +332,7 @@
+         link.href = authorUrl;
+         link.target = "_blank";
+         link.title = `View Course Profile of ${participant.name}`;
+-        link.innerHTML = participant.name;
++        link.textContent = participant.name;
+         authorName = link;
+         participants[authorId]["replyCount"].addReply();
+       }
+@@ -342,7 +342,7 @@
+       discussionLink.href = discussion.html_url;
+       discussionLink.target = "_blank";
+       discussionLink.title = "Go to discussion";
+-      discussionLink.innerHTML = discussionTitle;
++      discussionLink.textContent = discussionTitle;
+ 
+       let createdAtDate = reply.created_at;
+       let createdAtDateIso = "";
+--- a/utils/ski-ui-elements/ski-report/ski-report-course/ski-report-course-simple-search.js
++++ b/utils/ski-ui-elements/ski-report/ski-report-course/ski-report-course-simple-search.js
+@@ -775,7 +775,7 @@
+ 
+     const pageTitleLink = this.#createAnchor(
+       page.html_url,
+-      this.#highlightMatches(pageTitle, searchValue)
++      this.#highlightMatches(SkiReport.escapeHtml(pageTitle), searchValue)
+     );
+ 
+     const contentWrapper = this.#createContentWrapper(pageBody, searchValue);
+@@ -809,7 +809,7 @@
+ 
+     const discussionTitleLink = this.#createAnchor(
+       discussion.html_url,
+-      this.#highlightMatches(discussionTitle, searchValue)
++      this.#highlightMatches(SkiReport.escapeHtml(discussionTitle), searchValue)
+     );
+ 
+     const contentWrapper = this.#createContentWrapper(
+@@ -848,7 +848,7 @@
+ 
+     const assignmentNameLink = this.#createAnchor(
+       assignment.html_url,
+-      this.#highlightMatches(assignmentName, searchValue)
++      this.#highlightMatches(SkiReport.escapeHtml(assignmentName), searchValue)
+     );
+ 
+     const contentWrapper = this.#createContentWrapper(
+@@ -881,13 +881,13 @@
+ 
+     const downloadFileNameLink = this.#createAnchor(
+       file.url,
+-      `Download: ${this.#highlightMatches(displayName, searchValue)}`
++      `Download: ${this.#highlightMatches(SkiReport.escapeHtml(displayName), searchValue)}`
+     );
+     downloadFileNameLink.title = `Download file: ${fileName}`;
+ 
+     const previewFileNameLink = this.#createAnchor(
+       `${file.url.split("?")[0]}?wrap=1`,
+-      `Preview file: ${this.#highlightMatches(displayName, searchValue)}`
++      `Preview file: ${this.#highlightMatches(SkiReport.escapeHtml(displayName), searchValue)}`
+     );
+     previewFileNameLink.title = `Preview file: ${fileName}`;
+ 
+@@ -911,7 +911,7 @@
+ 
+     const itemNameLink = this.#createAnchor(
+       item.html_url,
+-      this.#highlightMatches(itemName, searchValue)
++      this.#highlightMatches(SkiReport.escapeHtml(itemName), searchValue)
+     );
+ 
+     const rowData = [
+--- a/utils/ski-ui-elements/ski-report/ski-report-course/ski-report-course-user-access.js
++++ b/utils/ski-ui-elements/ski-report/ski-report-course/ski-report-course-user-access.js
+@@ -317,13 +317,13 @@
+         }
+       }
+       if (url == "#") {
+-        contentName.innerHTML = `<i class='icon-line ${userAccessData.icon}'></i> ${userAccessData.readable_name}`;
++        contentName.innerHTML = `<i class='icon-line ${SkiReport.escapeHtml(userAccessData.icon)}'></i> ${SkiReport.escapeHtml(userAccessData.readable_name)}`;
+       } else {
+         let readableName = userAccessData.readable_name;
+         if (readableName == "" && assetCategory == "outcomes") {
+           readableName = assetCode.replaceAll("_", " ");
+         }
+-        contentName.innerHTML = `<a href=${url} target="_blank"><i class='icon-line ${userAccessData.icon}'></i> ${readableName}</a>`;
++        contentName.innerHTML = `<a href="${SkiReport.escapeHtml(url)}" target="_blank"><i class='icon-line ${SkiReport.escapeHtml(userAccessData.icon)}'></i> ${SkiReport.escapeHtml(readableName)}</a>`;
+       }
+ 
+       const rowData = [
+--- a/utils/ski-ui-elements/ski-report/ski-report.js
++++ b/utils/ski-ui-elements/ski-report/ski-report.js
+@@ -119,6 +119,7 @@
+     const messageWrapper = this.#reportContainer.querySelector(
+       ".ski-ui-loading-message-wrapper"
+     );
++    newMessage = SkiReport.escapeHtml(newMessage);
+     if (messageType == "clear") {
+       messageWrapper.innerHTML = "";
+     } else if (messageType == "success") {
+@@ -246,6 +247,11 @@
+         this.enableInteractiveElements(disabledElements);
+       });
+     });
++  }
++
++  // Canvas Expansion Pack: names and titles from Canvas are shown as text.
++  static escapeHtml(text) {
++    return String(text).replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[c]);
+   }
+ 
+   static sanitizeText(unsanitizedText) {

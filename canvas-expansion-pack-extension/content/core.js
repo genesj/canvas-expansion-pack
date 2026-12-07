@@ -2,7 +2,7 @@
  * Canvas Expansion Pack: content scripts
  *
  * The content script is split into plain files that Chrome runs one after
- * another, in the order listed in SCRIPT_FILES in background.js:
+ * another, in the order listed for the "page" group in shared/feature-registry.js:
  *   content/core.js                         config, helpers, Canvas REST client (this file)
  *   content/ui.js                           stylesheet (theme colors at the top), launch buttons, dialogs
  *   content/batch-edit.js                    Batch Edit bar, preview, apply loop and move picker (Modules + Assignments)
@@ -13,7 +13,13 @@
  *   content/features/fudge-points.js        Gradebook page, New Quiz column menus
  *   content/features/module-breadcrumbs.js  item pages; Course > Module > Item breadcrumbs
  *   content/features/advanced-reports.js    Modules page; Advanced Reports menu (Class Progress grid, Submission Log)
+ *   content/admin-tools-menu.js             account Courses page; Admin Tools menu (items: content/features/admin-*.js)
  *   content/main.js                         decides which features run on this page and starts them
+ *
+ * Which of these files are injected, and on which paths, comes from
+ * shared/feature-registry.js and the user's choices in Settings: a feature
+ * that is turned off is never injected. content/bridge.js runs separately,
+ * in the extension's isolated context (see that file).
  *
  * How the files share code
  *   Every file is wrapped in its own (() => { ... })() so nothing leaks into
@@ -27,8 +33,9 @@
  * Adding a feature
  *   Add a file under content/features/ that calls
  *   register(factory), where the factory returns
- *   { name, matches(path), early?(), init() }, and add its path to
- *   SCRIPT_FILES in background.js before content/main.js. `early` runs at
+ *   { name, matches(path), early?(), init() }, add its path to the "page"
+ *   group's order in shared/feature-registry.js (before content/main.js),
+ *   and add an entry for it to FEATURES there. `early` runs at
  *   document-start (before the page's own scripts); `init` runs once the DOM
  *   is ready. Keep feature state inside its factory, prefix ids/classes with
  *   `cbt-<feature>-` so features can't collide, and pass its CSS to

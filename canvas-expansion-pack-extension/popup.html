@@ -32,6 +32,8 @@
     button.off { background: #F5F5F5; border-color: #C7CDD1; color: #2D3B45; }
     button:disabled { opacity: .5; cursor: default; }
     button:focus-visible { outline: 2px solid #0374B5; outline-offset: 2px; }
+    #settings-row { margin: 12px 0 0; padding-top: 10px; border-top: 1px solid #E8EAEC; font-size: 13px; }
+    #settings { color: #0374B5; }
     [hidden] { display: none !important; }
   </style>
 </head>
@@ -42,6 +44,8 @@
   <button id="toggle" type="button" hidden></button>
   <p id="hint"></p>
   <p id="error" role="alert" hidden></p>
+  <p id="settings-row"><a id="settings" href="settings/settings.html">Manage tools and settings</a></p>
+  <script src="shared/site-status.js"></script>
   <script src="popup.js"></script>
 </body>
 </html>

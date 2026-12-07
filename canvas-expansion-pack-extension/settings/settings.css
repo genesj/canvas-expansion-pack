@@ -1,0 +1,177 @@
+/* Canvas Expansion Pack settings: Canvas-like colors and type (see popup.html). */
+:root {
+  --ink: #2D3B45;
+  --muted: #6B7780;
+  --line: #C7CDD1;
+  --hair: #E8EAEC;
+  --blue: #0374B5;
+  --green: #0B874B;
+  --amber: #BF4D00;
+  --bg: #F5F5F5;
+}
+* { box-sizing: border-box; }
+body {
+  margin: 0;
+  color: var(--ink);
+  background: var(--bg);
+  font: 15px/1.5 "Lato", "Helvetica Neue", Arial, sans-serif;
+}
+header, main, footer, .toolbar-inner, .empty { max-width: 1120px; margin: 0 auto; padding: 0 24px; }
+header { padding-top: 28px; }
+h1 { font-size: 24px; margin: 0 0 6px; }
+h2 { font-size: 19px; margin: 0; }
+p { margin: 0 0 10px; }
+a { color: var(--blue); }
+code { font: 13px/1.4 Menlo, Consolas, monospace; background: var(--bg); padding: 1px 4px; border-radius: 3px; }
+
+.notice {
+  background: #E5F3FC; border: 1px solid var(--blue); border-radius: 4px;
+  padding: 8px 12px;
+}
+
+.visually-hidden { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+
+/* Search and filters: stays at the top while scrolling. */
+.toolbar {
+  position: sticky; top: 0; z-index: 20;
+  background: #fff; border-bottom: 1px solid var(--line);
+  box-shadow: 0 1px 4px rgba(0, 0, 0, .06);
+  margin-top: 8px;
+}
+.toolbar-inner { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 16px; padding-top: 10px; padding-bottom: 10px; font-size: 14px; }
+.toolbar label { display: inline-flex; align-items: center; gap: 6px; }
+.toolbar select, .toolbar input, .option input {
+  font: inherit; color: var(--ink); background: #fff;
+  border: 1px solid var(--line); border-radius: 4px; padding: 4px 8px;
+}
+.search { flex: 1 1 220px; }
+.search input { width: 100%; padding: 6px 10px; }
+.toolbar-actions { display: inline-flex; gap: 12px; }
+.count { color: var(--muted); margin-left: auto; }
+.empty { padding-top: 24px; padding-bottom: 24px; color: var(--muted); }
+
+.audience {
+  background: #fff; border: 1px solid var(--line); border-radius: 6px;
+  padding: 12px 16px; margin: 16px 0;
+}
+.audience-head { display: flex; flex-wrap: wrap; align-items: baseline; gap: 4px 12px; }
+.audience-head .group-switch-label { margin-left: auto; }
+.audience-desc { color: var(--muted); font-size: 14px; }
+
+.area { border-top: 1px solid var(--hair); }
+.area:first-of-type { margin-top: 8px; }
+.area summary {
+  cursor: pointer; padding: 8px 0; display: flex; gap: 10px; align-items: baseline;
+}
+.area summary::-webkit-details-marker { display: none; }
+.area summary::before {
+  content: ""; align-self: center; flex: none;
+  width: 0; height: 0; border: 5px solid transparent; border-left: 7px solid var(--muted); border-right: 0;
+  transition: transform .12s;
+}
+.area[open] summary::before { transform: rotate(90deg); }
+.area summary:hover .area-title { color: var(--blue); }
+.area-title { font-weight: 700; }
+.area-count { color: var(--muted); font-size: 13px; }
+.area-body { padding: 0 0 12px 17px; }
+.area-switch { margin: 0 0 8px; }
+
+.group-switch-label { display: inline-flex; align-items: center; gap: 6px; font-size: 13px; color: var(--muted); cursor: pointer; }
+
+/* Tools as tiles: as many columns as fit (3 at full width). auto-fit drops
+   empty columns, so 1 tile fills the row and 2 tiles share it, including
+   when a search hides the others (hidden tiles take no space). */
+.features {
+  list-style: none; margin: 0; padding: 0;
+  display: grid; grid-template-columns: repeat(auto-fit, minmax(320px, 1fr)); gap: 10px;
+}
+.feature {
+  display: flex; gap: 10px; padding: 10px 12px;
+  border: 1px solid var(--hair); border-radius: 6px; background: #fff;
+}
+.feature.is-off { background: #FAFAFA; }
+.feature.is-off .feature-title { color: var(--muted); }
+.feature[hidden], .area[hidden], .audience[hidden] { display: none; }
+.feature > input { margin-top: 3px; flex: none; width: 18px; height: 18px; accent-color: var(--green); }
+.group-switch { width: 16px; height: 16px; accent-color: var(--green); }
+.feature-text { min-width: 0; flex: 1; }
+.feature-head { display: flex; align-items: flex-start; gap: 4px 8px; }
+.feature-title { flex: 1 1 0; min-width: 0; overflow-wrap: anywhere; }
+.feature-head .badge, .feature-head .credit { flex: none; }
+.feature-title { font-weight: 700; cursor: pointer; line-height: 1.35; }
+.feature-desc { margin: 4px 0 2px; font-size: 14px; max-width: 75ch; } /* readable lines in a wide tile */
+.feature-desc.clamped {
+  display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 3; line-clamp: 3; overflow: hidden;
+}
+.more { font-size: 13px; margin-bottom: 4px; }
+.feature-meta { color: var(--muted); font-size: 13px; margin: 4px 0 0; overflow-wrap: anywhere; }
+.option { display: flex; align-items: center; gap: 8px; margin-top: 6px; font-size: 13px; }
+.option input { width: 6em; padding: 2px 6px; }
+.option input:disabled { color: var(--muted); background: var(--bg); }
+.badge-deprecated { background: var(--muted) !important; }
+.feature-note { margin: 4px 0 0; font-size: 13px; color: var(--amber); }
+.feature-status { margin: 6px 0 0; }
+.badge {
+  display: inline-block; padding: 0 6px; border-radius: 10px;
+  font-size: 12px; font-weight: 700; color: #fff; background: var(--amber);
+}
+
+.site { margin: 10px 0; }
+.site select { font: inherit; padding: 3px 6px; border: 1px solid var(--line); border-radius: 4px; }
+.muted { color: var(--muted); }
+
+/* Project tag: names who made the tool; the full credit shows on hover,
+   focus or click, below the tag and lined up with its right edge. */
+.pop { position: relative; display: inline-flex; }
+.credit { margin-left: auto; flex: none; }
+.tag {
+  padding: 0 7px; border-radius: 10px; border: 1px solid var(--line);
+  background: #fff; color: var(--muted); font: 600 11px/18px "Lato", "Helvetica Neue", Arial, sans-serif;
+  white-space: nowrap; cursor: pointer;
+}
+.tag-gene { border-color: #9AD1B4; color: #0B6B3D; }
+.tag-techconsigliere, .tag-canvcleanup { border-color: #A9CBE8; color: #0A5A8A; }
+.tag-ski { border-color: #D6C2E6; color: #6A3F8C; }
+.credit:hover .tag, .credit.pinned .tag { background: var(--ink); border-color: var(--ink); color: #fff; }
+.bubble {
+  display: none;
+  position: absolute; z-index: 10;
+  right: 0; top: calc(100% + 8px);
+  width: max-content; max-width: 260px;
+  padding: 6px 10px; border-radius: 4px;
+  background: var(--ink); color: #fff; font-size: 13px; font-weight: 400; line-height: 1.4;
+  box-shadow: 0 2px 8px rgba(0, 0, 0, .25);
+}
+.bubble a { color: #fff; }
+/* the little arrow, and an invisible strip so the pointer can reach the link */
+.bubble::after {
+  content: ""; position: absolute; right: 12px; bottom: 100%;
+  border: 6px solid transparent; border-bottom-color: var(--ink);
+}
+.bubble::before { content: ""; position: absolute; left: 0; right: 0; bottom: 100%; height: 10px; }
+.pop:hover .bubble, .pop:focus-within .bubble, .pop.pinned .bubble { display: block; }
+
+/* Usage location: the bubble opens below the link, lined up with its left edge. */
+.usage-link { font-size: 13px; }
+.usage .bubble { left: 0; right: auto; max-width: 300px; overflow-wrap: anywhere; }
+.usage .bubble::after { left: 12px; right: auto; }
+
+/* Example addresses: the parts to fill in are shown as placeholders. */
+.example { color: #fff; background: none; }
+.usage .placeholder { color: #FFD27A; }
+.placeholder { font-style: italic; color: var(--amber); }
+.placeholder::before { content: "<"; }
+.placeholder::after { content: ">"; }
+
+/* Admins group when the user isn't (known to be) an admin on the site. */
+.admin-status { font-size: 14px; padding: 8px 12px; border-radius: 4px; margin: 4px 0 8px; }
+.admin-status.ok { background: #EAF6EF; border: 1px solid var(--green); }
+.admin-status.locked { background: #FFF6EC; border: 1px solid var(--amber); }
+.check-note { color: var(--ink); }
+.is-locked .feature > input, .is-locked .feature-text > :not(.feature-head), .is-locked .feature-title, .is-locked .area-switch, .is-locked .audience-head .group-switch-label { opacity: .55; }
+.is-locked input:disabled { cursor: not-allowed; }
+button.link:disabled { color: var(--muted); text-decoration: none; cursor: default; }
+
+footer { padding-bottom: 32px; color: var(--muted); font-size: 13px; }
+button.link { background: none; border: 0; padding: 0; color: var(--blue); font: inherit; text-decoration: underline; cursor: pointer; }
+:focus-visible { outline: 2px solid var(--blue); outline-offset: 2px; }

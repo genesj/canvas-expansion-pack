@@ -1,0 +1,169 @@
+// Generated from vendor/Canvas-LMS-Mods/canvas-mods/accounts/home-courses-search/feature-enhance-search-form/enhance-search-form-courses.js by tools/sync-vendor.mjs. Do not edit;
+// change patches/canvas-lms-mods/ or tools/vendor.config.mjs instead.
+(() => {
+  if (/^\/accounts\/[0-9]+\??[^\/]*\/?$/.test(window.location.pathname)) {
+    chrome.storage.local.get(
+      {
+        adminCoursesConcludedIcon: true,
+        adminCoursesCourseCode: true,
+        adminCoursesPeopleLink: true,
+        adminCoursesSubaccountLink: true,
+        adminCoursesGradesButton: true,
+        adminCoursesBlueprintInputPreventFill: false,
+        adminCoursesAdditionalSearchInputs: true,
+      },
+      async function (items) {
+        if (
+          items.adminCoursesBlueprintInputPreventFill ||
+          items.adminCoursesAdditionalSearchInputs
+        ) {
+          watchForSearchForm(
+            items.adminCoursesBlueprintInputPreventFill,
+            items.adminCoursesAdditionalSearchInputs
+          );
+        }
+      }
+    );
+  }
+
+  /*
+    Modify the flex settings for "Show only blueprint courses" so it doesn't
+    grow to the remaining space
+  */
+  function updateSearchFormBlueprintOverflow() {
+    const blueprintCoursesSpan = document.querySelector(
+      "div#content form > span > span > span > span > span:nth-child(2) > span:nth-child(2)"
+    );
+    if (blueprintCoursesSpan) {
+      blueprintCoursesSpan.style.flex = "initial";
+    }
+  }
+
+  function watchForSearchForm(adjustButtonOverflow, addAdditionalInputs) {
+    const searchForm = document.querySelector("div#content > div > div > form");
+    if (!searchForm) {
+      const observer = new MutationObserver(() => {
+        const loadedSearchForm = document.querySelector(
+          "div#content > div > div > form"
+        );
+        if (loadedSearchForm) {
+          observer.disconnect();
+          if (adjustButtonOverflow) {
+            updateSearchFormBlueprintOverflow();
+          }
+          if (addAdditionalInputs) {
+            addAdditionalSearchOptions();
+          }
+        }
+      });
+      observer.observe(document.body, { childList: true });
+    } else {
+      if (adjustButtonOverflow) {
+        updateSearchFormBlueprintOverflow();
+      }
+      if (addAdditionalInputs) {
+        addAdditionalSearchOptions();
+      }
+    }
+  }
+
+  function addAdditionalSearchOptions() {
+    const rowOfSearchOptions = document.querySelector(
+      "div#content form > span > span > span > span > span:nth-child(2)"
+    );
+    const searchForm = document.querySelector("div#content form");
+    const additionalSearchWrapper = document.querySelector(
+      "div#content form div.ski-additional-search-options"
+    );
+    if (searchForm && !additionalSearchWrapper) {
+      const wrapper = document.createElement("div");
+      wrapper.classList.add("ski-additional-search-options");
+      wrapper.style.display = "flex";
+      wrapper.style.justifyContent = "space-between";
+      wrapper.style.marginTop = "1rem";
+
+      wrapper.insertAdjacentHTML(
+        "afterbegin",
+        `
+        <div class="ic-Form-control" style="display: inline-block; max-width: 20rem; padding-right: 0.375rem;">
+          <select id="ski-course-search-state-select" class="ic-Input">
+            <optgroup label="Select course state">
+              <option value="">All Course States</option>
+              <option value="true">Published Only</option>
+              <option value="false">Unpublished Only</option>
+            </optgroup>
+          </select>
+        </div>
+      `
+      );
+
+      wrapper.insertAdjacentHTML(
+        "beforeend",
+        `
+        <div class="ic-Form-control" style="display: inline-block; max-width: 20rem;">
+          <select id="ski-course-search-course-id-sort-select" class="ic-Input" aria-label="Sort courses by when they were created">
+            <optgroup label="Sort by when created (Canvas course ID)">
+              <option value="">Default sort order</option>
+              <option value="desc">Newest courses first</option>
+              <option value="asc">Oldest courses first</option>
+            </optgroup>
+          </select>
+        </div>
+      `
+      );
+      searchForm.appendChild(wrapper);
+
+      const url = new URL(window.location);
+      const stateSelect = document.getElementById(
+        "ski-course-search-state-select"
+      );
+      if (stateSelect) {
+        if (url.searchParams.has("published")) {
+          stateSelect.value = url.searchParams.get("published");
+        }
+      }
+      stateSelect.addEventListener("change", () => {
+        const selectedState = document.getElementById(
+          "ski-course-search-state-select"
+        )?.value;
+        const newUrl = new URL(window.location);
+        if (selectedState) {
+          newUrl.searchParams.set("published", selectedState);
+        } else {
+          if (newUrl.searchParams.has("published")) {
+            newUrl.searchParams.delete("published");
+          }
+        }
+
+        window.location.href = newUrl;
+      });
+
+      // Canvas course IDs go up as courses are created, so sorting by them
+      // finds the newest (or oldest) courses. Not the SIS course ID.
+      const canvasIdSortSelect = document.getElementById(
+        "ski-course-search-course-id-sort-select"
+      );
+      if (canvasIdSortSelect) {
+        if (url.searchParams.get("sort") == "course_id") {
+          canvasIdSortSelect.value =
+            url.searchParams.get("order") == "desc" ? "desc" : "asc";
+        }
+        canvasIdSortSelect.addEventListener("change", () => {
+          const newUrl = new URL(window.location);
+          if (canvasIdSortSelect.value) {
+            newUrl.searchParams.set("sort", "course_id");
+            if (canvasIdSortSelect.value == "desc") {
+              newUrl.searchParams.set("order", "desc");
+            } else {
+              newUrl.searchParams.delete("order");
+            }
+          } else if (newUrl.searchParams.get("sort") == "course_id") {
+            newUrl.searchParams.delete("sort");
+            newUrl.searchParams.delete("order");
+          }
+          window.location.href = newUrl;
+        });
+      }
+    }
+  }
+})();
