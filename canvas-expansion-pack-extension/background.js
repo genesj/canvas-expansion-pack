@@ -11,11 +11,12 @@
 // persistAcrossSessions, so a new id would leave the old registration behind
 // on existing installs and run everything twice.
 const SCRIPT_ID = 'canvas-bulk-tools';
-// Run in this order: core.js first, then ui.js, the features, and main.js
+// Run in this order: core.js first, then ui.js and settings.js, the features, and main.js
 // last (it starts the features). A new feature file goes before main.js.
 const SCRIPT_FILES = [
   'content/core.js',
   'content/ui.js',
+  'content/settings.js',
   'content/batch-edit.js',
   'content/new-quizzes.js',
   'content/features/item-bank-sharing.js',
